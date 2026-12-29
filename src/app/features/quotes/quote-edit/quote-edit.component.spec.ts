@@ -126,7 +126,7 @@ describe('QuoteEditComponent', () => {
     loadQuote('APPROVED', 100);
     component.loadQuoteData();
     fixture.detectChanges();
-    expect(component.status.label).toBe('Aprovado');
+    expect(component.status.label).toBe('Aprovada');
     expect(fixture.nativeElement.textContent).toContain(
       'Você pode reaproveitar esta cotação.',
     );
@@ -153,7 +153,7 @@ describe('QuoteEditComponent', () => {
     quoteStatus.next('CALCULATED');
     expect(component.calculationStep).toBe('done');
     expect(component.isCalculating).toBeFalse();
-    expect(component.status.label).toBe('Calculado');
+    expect(component.status.label).toBe('Calculada');
   });
 
   it('should discard the sales message when the quote changes', () => {

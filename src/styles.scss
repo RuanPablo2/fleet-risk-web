@@ -1,21 +1,150 @@
 @import "tailwindcss";
 
+html {
+  --navy: #0b3768;
+  --navy-dark: #072748;
+  --ink: #17212e;
+  --ink-soft: #4d5b6b;
+  --line: #e3e8ed;
+  --line-strong: #cdd5de;
+  --control-border: #8193a7;
+  --panel: #f3f6f9;
+  --approved: #1b6b3a;
+  --warning: #8a4b00;
+
+  --mat-sys-primary: var(--navy);
+  --mat-sys-primary-container: #dbe7f5;
+  --mat-sys-on-primary-container: var(--navy);
+  --mat-sys-secondary-container: #dbe7f5;
+  --mat-sys-on-secondary-container: var(--navy);
+  --mat-sys-surface: #ffffff;
+  --mat-sys-surface-container: #ffffff;
+  --mat-sys-surface-container-high: #ffffff;
+  --mat-sys-on-surface: var(--ink);
+  --mat-sys-on-surface-variant: var(--ink-soft);
+  --mat-sys-outline: var(--control-border);
+  --mat-sys-outline-variant: var(--line-strong);
+  --mat-sys-surface-tint: var(--navy);
+
+  --mat-sys-corner-full: 4px;
+  --mat-sys-corner-extra-large: 6px;
+
+  --mat-sys-body-large-font: Barlow;
+  --mat-sys-body-medium-font: Barlow;
+  --mat-sys-body-small-font: Barlow;
+  --mat-sys-label-large-font: Barlow;
+  --mat-sys-label-medium-font: Barlow;
+  --mat-sys-label-small-font: Barlow;
+  --mat-sys-title-large-font: Barlow;
+  --mat-sys-title-medium-font: Barlow;
+  --mat-sys-title-small-font: Barlow;
+  --mat-sys-headline-small-font: Barlow;
+  --mat-sys-headline-small-weight: 600;
+  --mat-sys-headline-small-size: 22px;
+
+  --mat-sys-body-medium-size: 16px;
+  --mat-sys-body-medium-tracking: normal;
+  --mat-sys-body-small-size: 15px;
+  --mat-sys-body-small-tracking: normal;
+  --mat-sys-label-large-size: 16px;
+  --mat-sys-label-large-weight: 600;
+  --mat-sys-label-large-tracking: normal;
+
+  --mdc-filled-button-container-height: 44px;
+  --mdc-outlined-button-container-height: 44px;
+  --mdc-text-button-container-height: 44px;
+}
+
 html,
 body {
   height: 100%;
 }
-html {
-  --mat-table-row-item-outline-color: #e5e7eb;
-}
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: Barlow, "Helvetica Neue", sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.form-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 17px;
+
+  &::placeholder {
+    color: #66758a;
+    opacity: 1;
+  }
+
+  &:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(11, 55, 104, 0.2);
+    outline: none;
+  }
+
+  &:disabled {
+    background: var(--panel);
+    color: var(--ink-soft);
+  }
 }
 
 .form-input.ng-touched.ng-invalid,
 .form-input.ng-touched.field-invalid {
-  border-color: #dc2626;
+  border-color: #b91c1c;
+}
+
+.text-link {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--control-border);
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.status {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pending {
+  color: var(--ink-soft);
+}
+
+.status-calculated {
+  color: var(--navy);
+}
+
+.status-approved {
+  color: var(--approved);
+}
+
+.status-changed {
+  color: var(--warning);
 }
 
 .notification-success {

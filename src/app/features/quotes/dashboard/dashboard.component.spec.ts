@@ -100,4 +100,24 @@ describe('DashboardComponent', () => {
     expect(text).toContain('Itens por página:');
     expect(text).toContain('1 – 10 de 25');
   });
+
+  it('should filter by status as soon as the tab is chosen', () => {
+    quoteService.getQuotes.and.returnValue(
+      of({ content: [], totalElements: 0 } as any),
+    );
+    fixture.detectChanges();
+    const tabs = fixture.nativeElement.querySelectorAll('.tab');
+    expect(tabs[0].textContent).toContain('1');
+    quoteService.getQuotes.calls.reset();
+
+    tabs[1].click();
+    fixture.detectChanges();
+
+    expect(quoteService.getQuotes).toHaveBeenCalledOnceWith(0, 10, {
+      term: '',
+      status: 'PENDING',
+    });
+    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
+    expect(tabs[0].getAttribute('aria-pressed')).toBe('false');
+  });
 });

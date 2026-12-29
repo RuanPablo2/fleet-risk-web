@@ -14,9 +14,7 @@ import {
 } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTableModule } from '@angular/material/table';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -29,7 +27,6 @@ import {
 } from '../../../core/services/quote.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
-import { ModelYearPipe } from '../../../shared/pipes/model-year.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
@@ -39,6 +36,8 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { FleetListComponent } from '../fleet-list/fleet-list.component';
+import { fleetTitle } from '../fleet-title';
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
 
 const POLLING_INTERVAL_MS = 3000;
@@ -60,16 +59,14 @@ const CALCULATION_STEPS: { id: CalculationStep; label: string }[] = [
     FieldErrorComponent,
     RouterLink,
     MatButtonModule,
-    MatTooltipModule,
-    ModelYearPipe,
+    FleetListComponent,
     MatIconModule,
-    MatTableModule,
     MatDialogModule,
     MatProgressSpinnerModule,
     CurrencyPipe,
   ],
   templateUrl: './quote-edit.component.html',
-  styleUrl: './quote-edit.component.scss',
+  styleUrl: '../quote-page.scss',
 })
 export class QuoteEditComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -95,6 +92,8 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   needsRecalculation = false;
   calculationStep: CalculationStep | null = null;
   readonly calculationSteps = CALCULATION_STEPS;
+  readonly fleetTitle = fleetTitle;
+  summaryFirst = false;
   quoteDetails?: QuoteDetails;
   private pollInterval?: ReturnType<typeof setInterval>;
 
@@ -107,16 +106,6 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   });
 
   vehicles: any[] = [];
-
-  displayedColumns: string[] = [
-    'licensePlate',
-    'modelName',
-    'fipeCode',
-    'yearId',
-    'coverages',
-    'calculatedPremium',
-    'actions',
-  ];
 
   @ViewChild('calculationProgress')
   set calculationProgress(element: ElementRef<HTMLElement> | undefined) {
@@ -131,12 +120,16 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
       return { label: 'Precisa recalcular', cssClass: 'status-changed' };
     }
     if (this.isApproved) {
-      return { label: 'Aprovado', cssClass: 'status-approved' };
+      return { label: 'Aprovada', cssClass: 'status-approved' };
     }
     if (this.quoteDetails?.totalPremium) {
-      return { label: 'Calculado', cssClass: 'status-calculated' };
+      return { label: 'Calculada', cssClass: 'status-calculated' };
     }
     return { label: 'Pendente', cssClass: 'status-pending' };
+  }
+
+  get isBusy(): boolean {
+    return this.isSubmitting || this.isCalculating || this.isActionProcessing;
   }
 
   get whatsappUrl(): string {
@@ -184,6 +177,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   loadQuoteData() {
     this.quoteService.getQuoteById(this.quoteId).subscribe({
       next: (quote: QuoteDetails) => {
+        if (this.isLoadingData) this.summaryFirst = !!quote.totalPremium;
         this.quoteDetails = quote;
         this.isApproved = quote.status === 'APPROVED';
         this.needsRecalculation = false;
@@ -395,7 +389,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
           width: '440px',
           maxWidth: '95vw',
           data: {
-            title: `Aprovar a cotação #${this.quoteId}?`,
+            title: `Aprovar a cotação ${this.quoteId}?`,
             message:
               'A proposta em PDF será gerada e enviada para o seu e-mail.',
             confirmLabel: 'Aprovar',

@@ -1,9 +1,6 @@
 <div class="auth-page">
   <header class="intro">
-    <div class="brand">
-      <mat-icon>directions_car</mat-icon>
-      FleetRisk
-    </div>
+    <div class="brand">FleetRisk</div>
 
     <div>
       <h1>Cotação de seguro para frotas, do veículo à proposta</h1>
@@ -16,11 +13,11 @@
     <div class="sample" aria-hidden="true">
       <div class="sample-header">
         Transportadora Modelo LTDA
-        <span class="sample-status">Calculado</span>
+        <span class="sample-status">Calculada</span>
       </div>
       @for (vehicle of sampleVehicles; track vehicle.plate) {
         <div class="sample-row">
-          <span class="sample-plate">{{ vehicle.plate }}</span>
+          <app-license-plate [plate]="vehicle.plate" />
           <span class="sample-model">{{ vehicle.model }}</span>
           <span class="sample-premium">{{ vehicle.premium }}</span>
         </div>

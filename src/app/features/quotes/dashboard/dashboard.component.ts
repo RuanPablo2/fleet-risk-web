@@ -1,18 +1,15 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
 import {
   MatPaginatorIntl,
   MatPaginatorModule,
   PageEvent,
 } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CurrencyPipe, NgClass } from '@angular/common';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import {
   QuoteService,
   QuoteResponse,
@@ -27,12 +24,8 @@ import { NotificationService } from '../../../core/services/notification.service
   standalone: true,
   imports: [
     RouterLink,
-    MatTableModule,
     MatPaginatorModule,
     MatButtonModule,
-    MatTooltipModule,
-    MatIconModule,
-    MatCardModule,
     ReactiveFormsModule,
     CurrencyPipe,
     NgClass,
@@ -49,36 +42,35 @@ export class DashboardComponent implements OnInit {
   quotes: QuoteResponse[] = [];
   kpis: QuoteKpiResponse = { pending: 0, calculated: 0, approved: 0 };
 
-  displayedColumns: string[] = [
-    'id',
-    'customerName',
-    'customerCnpj',
-    'totalPremium',
-    'status',
-    'actions',
-  ];
-
   totalElements = 0;
   pageSize = 10;
   currentPage = 0;
   isLoading = false;
   emptyReason: 'filters' | 'no-quotes' | null = null;
+  private quotesRequest?: Subscription;
 
   filterForm: FormGroup = this.fb.group({
     term: [''],
     status: [''],
   });
 
+  get tabs() {
+    const { pending, calculated, approved } = this.kpis;
+    return [
+      { status: '', label: 'Todas', count: pending + calculated + approved },
+      { status: 'PENDING', label: 'Pendentes', count: pending },
+      { status: 'CALCULATED', label: 'Calculadas', count: calculated },
+      { status: 'APPROVED', label: 'Aprovadas', count: approved },
+    ];
+  }
+
   ngOnInit() {
     this.loadQuotes();
     this.loadKpis();
 
     this.filterForm.valueChanges
-      .pipe(debounceTime(500), distinctUntilChanged())
-      .subscribe(() => {
-        this.currentPage = 0;
-        this.loadQuotes();
-      });
+      .pipe(debounceTime(500))
+      .subscribe(() => this.loadFirstPage());
   }
 
   loadKpis() {
@@ -92,7 +84,8 @@ export class DashboardComponent implements OnInit {
     this.isLoading = true;
     const filters = this.filterForm.value;
 
-    this.quoteService
+    this.quotesRequest?.unsubscribe();
+    this.quotesRequest = this.quoteService
       .getQuotes(this.currentPage, this.pageSize, filters)
       .subscribe({
         next: (page) => {
@@ -125,8 +118,19 @@ export class DashboardComponent implements OnInit {
     this.loadQuotes();
   }
 
+  selectStatus(status: string) {
+    this.filterForm.patchValue({ status }, { emitEvent: false });
+    this.loadFirstPage();
+  }
+
   clearFilters() {
-    this.filterForm.reset({ term: '', status: '' });
+    this.filterForm.reset({ term: '', status: '' }, { emitEvent: false });
+    this.loadFirstPage();
+  }
+
+  private loadFirstPage() {
+    this.currentPage = 0;
+    this.loadQuotes();
   }
 
   getStatusClass(status: string): string {
@@ -138,7 +142,7 @@ export class DashboardComponent implements OnInit {
       case 'APPROVED':
         return 'status-approved';
       default:
-        return 'status-default';
+        return 'status-pending';
     }
   }
 
@@ -147,9 +151,9 @@ export class DashboardComponent implements OnInit {
       case 'PENDING':
         return 'Pendente';
       case 'CALCULATED':
-        return 'Calculado';
+        return 'Calculada';
       case 'APPROVED':
-        return 'Aprovado';
+        return 'Aprovada';
       default:
         return status;
     }

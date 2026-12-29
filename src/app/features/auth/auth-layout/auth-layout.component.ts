@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+
+import { LicensePlateComponent } from '../../../shared/license-plate/license-plate.component';
 
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [LicensePlateComponent],
   templateUrl: './auth-layout.component.html',
   styleUrl: './auth-layout.component.scss',
 })

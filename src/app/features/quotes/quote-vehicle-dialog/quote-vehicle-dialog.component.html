@@ -1,20 +1,14 @@
-<h2 mat-dialog-title class="dialog-title">
-  @if (isEditMode) {
-    Editar Veículo
-  } @else {
-    Adicionar Veículos em Lote
-  }
-</h2>
+<h2 mat-dialog-title>{{ isEditMode ? "Editar veículo" : "Adicionar veículos" }}</h2>
 
 <mat-dialog-content class="dialog-content">
-  <form [formGroup]="form" class="flex flex-col gap-6 pt-2">
-    <div class="section-card" formGroupName="vehicleBase">
+  <form [formGroup]="form" >
+    <div class="section" formGroupName="vehicleBase">
       <h3 class="section-title">
-        <mat-icon>directions_car</mat-icon> 1. Perfil do Veículo
+        Modelo
       </h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="form-group">
-          <label class="form-label" for="vehicle-modelSearchControl">Buscar Modelo (FIPE)</label>
+      <div class="model-grid">
+        <div>
+          <label class="form-label" for="vehicle-modelSearchControl">Buscar modelo na Tabela FIPE</label>
           <input id="vehicle-modelSearchControl"
             type="text"
             [formControl]="modelSearchControl"
@@ -41,8 +35,8 @@
           <app-field-error [control]="form.get('vehicleBase.fipeCode')" [messages]="{ required: 'Escolha um modelo da lista.' }" />
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="vehicle-yearId">Ano Modelo</label>
+        <div>
+          <label class="form-label" for="vehicle-yearId">Ano do modelo</label>
           <select id="vehicle-yearId"
             formControlName="yearId"
             class="form-input"
@@ -60,9 +54,9 @@
       </div>
     </div>
 
-    <div class="section-card" formGroupName="coverages">
+    <div class="section" formGroupName="coverages">
       <h3 class="section-title">
-        <mat-icon>shield</mat-icon> 2. Coberturas do Lote
+        Coberturas
       </h3>
       <div
         class="coverages-grid"
@@ -71,7 +65,7 @@
       >
         <div class="coverage-item">
           <mat-checkbox formControlName="casco" color="primary"
-            >Casco (Compreensiva)</mat-checkbox
+            >Casco (compreensiva)</mat-checkbox
           >
           @if (form.get("coverages.casco")?.value) {
             <div class="coverage-input-wrapper">
@@ -79,7 +73,7 @@
               <input id="vehicle-cascoPercentage"
                 type="number"
                 formControlName="cascoPercentage"
-                class="form-input small-input"
+                class="form-input"
               />
             </div>
             <app-field-error class="coverage-error" [control]="form.get('coverages.cascoPercentage')" [messages]="coverageValueMessages.cascoPercentage" />
@@ -88,15 +82,15 @@
 
         <div class="coverage-item">
           <mat-checkbox formControlName="rcfDm" color="primary"
-            >RCF - Danos Materiais</mat-checkbox
+            >Danos materiais a terceiros</mat-checkbox
           >
           @if (form.get("coverages.rcfDm")?.value) {
             <div class="coverage-input-wrapper">
-              <label for="vehicle-rcfDmValue">LMI (R$)</label>
+              <label for="vehicle-rcfDmValue">Limite (R$)</label>
               <input id="vehicle-rcfDmValue"
                 type="number"
                 formControlName="rcfDmValue"
-                class="form-input small-input"
+                class="form-input"
               />
             </div>
             <app-field-error class="coverage-error" [control]="form.get('coverages.rcfDmValue')" [messages]="coverageValueMessages.rcfDmValue" />
@@ -105,15 +99,15 @@
 
         <div class="coverage-item">
           <mat-checkbox formControlName="rcfDc" color="primary"
-            >RCF - Danos Corporais</mat-checkbox
+            >Danos corporais a terceiros</mat-checkbox
           >
           @if (form.get("coverages.rcfDc")?.value) {
             <div class="coverage-input-wrapper">
-              <label for="vehicle-rcfDcValue">LMI (R$)</label>
+              <label for="vehicle-rcfDcValue">Limite (R$)</label>
               <input id="vehicle-rcfDcValue"
                 type="number"
                 formControlName="rcfDcValue"
-                class="form-input small-input"
+                class="form-input"
               />
             </div>
             <app-field-error class="coverage-error" [control]="form.get('coverages.rcfDcValue')" [messages]="coverageValueMessages.rcfDcValue" />
@@ -122,15 +116,15 @@
 
         <div class="coverage-item">
           <mat-checkbox formControlName="rcfDmo" color="primary"
-            >RCF - Danos Morais</mat-checkbox
+            >Danos morais a terceiros</mat-checkbox
           >
           @if (form.get("coverages.rcfDmo")?.value) {
             <div class="coverage-input-wrapper">
-              <label for="vehicle-rcfDmoValue">LMI (R$)</label>
+              <label for="vehicle-rcfDmoValue">Limite (R$)</label>
               <input id="vehicle-rcfDmoValue"
                 type="number"
                 formControlName="rcfDmoValue"
-                class="form-input small-input"
+                class="form-input"
               />
             </div>
             <app-field-error class="coverage-error" [control]="form.get('coverages.rcfDmoValue')" [messages]="coverageValueMessages.rcfDmoValue" />
@@ -139,15 +133,15 @@
 
         <div class="coverage-item">
           <mat-checkbox formControlName="appMorte" color="primary"
-            >APP - Morte/Invalidez</mat-checkbox
+            >Morte ou invalidez de passageiros</mat-checkbox
           >
           @if (form.get("coverages.appMorte")?.value) {
             <div class="coverage-input-wrapper">
-              <label for="vehicle-appMorteValue">LMI (R$)</label>
+              <label for="vehicle-appMorteValue">Limite (R$)</label>
               <input id="vehicle-appMorteValue"
                 type="number"
                 formControlName="appMorteValue"
-                class="form-input small-input"
+                class="form-input"
               />
             </div>
             <app-field-error class="coverage-error" [control]="form.get('coverages.appMorteValue')" [messages]="coverageValueMessages.appMorteValue" />
@@ -157,31 +151,31 @@
       <app-field-error [control]="form.get('coverages')" [messages]="coverageMessages" />
     </div>
 
-    <div class="section-card">
+    <div class="section">
       <h3 class="section-title">
-        <mat-icon>pin</mat-icon> 3. Identificação (Placas)
+        Placas
       </h3>
 
-      <div class="form-group mb-4 w-48">
-        <label class="form-label" for="vehicle-plateCount">Quantidade de Veículos</label>
+      <div class="plate-count">
+        <label class="form-label" for="vehicle-plateCount">Quantidade de veículos</label>
         <input id="vehicle-plateCount"
           type="number"
           formControlName="plateCount"
-          class="form-input font-bold text-blue-800 text-lg"
+          class="form-input"
           min="1"
           max="50"
         />
         <app-field-error [control]="form.get('plateCount')" [messages]="{ min: 'Use de 1 a 50.', max: 'Use de 1 a 50.' }" />
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" formArrayName="plates">
+      <div class="plates-grid" formArrayName="plates">
         @for (plateCtrl of platesArray.controls; track $index) {
-          <div class="form-group">
-            <label class="form-label text-xs" [for]="'vehicle-plate-' + $index">Placa #{{ $index + 1 }}</label>
+          <div>
+            <label class="form-label" [for]="'vehicle-plate-' + $index">Placa {{ $index + 1 }}</label>
             <input [id]="'vehicle-plate-' + $index"
               type="text"
               [formControlName]="$index"
-              class="form-input text-center font-mono uppercase tracking-widest"
+              class="form-input"
               placeholder="ABC-1234"
               maxlength="8"
               (input)="onPlateInput($event, $index)"

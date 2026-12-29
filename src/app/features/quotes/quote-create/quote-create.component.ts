@@ -7,9 +7,6 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTableModule } from '@angular/material/table';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import {
@@ -18,12 +15,13 @@ import {
   VehicleQuote,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
-import { ModelYearPipe } from '../../../shared/pipes/model-year.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
 import { cnpjValidator } from '../../../core/utils/cnpj.validator';
 
+import { FleetListComponent } from '../fleet-list/fleet-list.component';
+import { fleetTitle } from '../fleet-title';
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
 
 @Component({
@@ -34,14 +32,11 @@ import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehic
     FieldErrorComponent,
     RouterLink,
     MatButtonModule,
-    MatTooltipModule,
-    ModelYearPipe,
-    MatIconModule,
-    MatTableModule,
+    FleetListComponent,
     MatDialogModule,
   ],
   templateUrl: './quote-create.component.html',
-  styleUrl: './quote-create.component.scss',
+  styleUrl: '../quote-page.scss',
 })
 export class QuoteCreateComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -61,15 +56,7 @@ export class QuoteCreateComponent implements OnInit {
 
   vehicles: VehicleQuote[] = [];
 
-  displayedColumns: string[] = [
-    'licensePlate',
-    'modelName',
-    'fipeCode',
-    'yearId',
-    'coverages',
-    'actions',
-  ];
-
+  readonly fleetTitle = fleetTitle;
   isSubmitting = false;
   submitted = false;
 

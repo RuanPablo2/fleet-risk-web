@@ -1,0 +1,41 @@
+<ul>
+  @for (vehicle of vehicles; track $index) {
+    <li>
+      <app-license-plate [plate]="vehicle.licensePlate" />
+
+      <div class="details">
+        <strong>{{ vehicle.modelName || "Modelo não informado" }}</strong>
+        <p>{{ vehicle.yearId | modelYear }}, FIPE {{ vehicle.fipeCode }}</p>
+        <p>{{ vehicle.coverages | coverageSummary }}</p>
+      </div>
+
+      <div class="side">
+        @if (vehicle.calculatedPremium) {
+          <strong>{{
+            vehicle.calculatedPremium | currency: "BRL" : "symbol"
+          }}</strong>
+        }
+        <div class="actions">
+          <button
+            type="button"
+            class="text-link"
+            [attr.aria-label]="'Editar veículo ' + vehicle.licensePlate"
+            (click)="edit.emit($index)"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            class="text-link"
+            [attr.aria-label]="'Remover veículo ' + vehicle.licensePlate"
+            (click)="remove.emit($index)"
+          >
+            Remover
+          </button>
+        </div>
+      </div>
+    </li>
+  } @empty {
+    <li class="empty">Nenhum veículo ainda. Adicione o primeiro para calcular.</li>
+  }
+</ul>

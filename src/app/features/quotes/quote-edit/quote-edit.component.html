@@ -1,377 +1,229 @@
-<div class="create-container">
-  <div class="create-header">
-    <div class="header-actions">
-      <button routerLink="/quotes" class="back-button">
-        <mat-icon>arrow_back</mat-icon> Voltar
-      </button>
-    </div>
-    <div class="header-content">
-      <div>
-        <div class="title-row">
-          <h1 class="page-title">Cotação #{{ quoteId }}</h1>
-          @if (!isLoadingData) {
-            <span class="status-badge" [class]="status.cssClass">
-              {{ status.label }}
-            </span>
-          }
-        </div>
-        <p class="page-subtitle">
-          Ajuste os dados do segurado ou a composição da frota.
-        </p>
-      </div>
-    </div>
+<a routerLink="/quotes" class="back-link">← Cotações</a>
+<div class="title-row">
+  <h1 class="page-title">Cotação {{ quoteId }}</h1>
+  @if (!isLoadingData) {
+    <span class="status" [class]="status.cssClass">{{ status.label }}</span>
+  }
+</div>
+
+@if (isLoadingData) {
+  <div class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
   </div>
+} @else {
+  <div class="quote-grid">
+    <div>
+      <form [formGroup]="customerForm" class="customer">
+        <div>
+          <label class="form-label" for="quote-customerName">Nome ou razão social</label>
+          <input
+            id="quote-customerName"
+            type="text"
+            formControlName="customerName"
+            class="form-input"
+          />
+          <app-field-error [control]="customerForm.get('customerName')" />
+        </div>
 
-  @if (isLoadingData) {
-    <div class="loading-state flex justify-center py-12">
-      <mat-spinner diameter="40"></mat-spinner>
-    </div>
-  } @else {
-    @if (isApproved) {
-      <div class="notice notice--approved">
-        <mat-icon>info</mat-icon>
-        <p>
-          <strong>Você pode reaproveitar esta cotação.</strong> Ao editar, o
-          prêmio é apagado e será preciso calcular de novo.
-        </p>
-      </div>
-    } @else if (needsRecalculation && !isCalculating) {
-      <div class="notice notice--changed" role="status">
-        <mat-icon>warning</mat-icon>
-        <p>
-          <strong>A cotação mudou e o prêmio foi apagado.</strong> Calcule de
-          novo para ver o novo valor. Se sair sem salvar, nada muda.
-        </p>
-      </div>
-    }
+        <div>
+          <label class="form-label" for="quote-customerCnpj">CNPJ</label>
+          <input
+            id="quote-customerCnpj"
+            type="text"
+            formControlName="customerCnpj"
+            class="form-input"
+            maxlength="18"
+            (input)="onCnpjInput($event)"
+          />
+          <app-field-error [control]="customerForm.get('customerCnpj')" />
+        </div>
+      </form>
 
-    <div class="form-card mb-6">
-      <div class="card-header">
-        <h2 class="card-title">Dados do Segurado</h2>
-      </div>
-
-      <div class="step-content">
-        <form
-          [formGroup]="customerForm"
-          class="grid grid-cols-1 md:grid-cols-2 gap-6"
-        >
-          <div class="form-group">
-            <label class="form-label" for="quote-customerName">Nome / Razão Social</label>
-            <input id="quote-customerName"
-              type="text"
-              formControlName="customerName"
-              class="form-input"
-            />
-            <app-field-error [control]="customerForm.get('customerName')" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="quote-customerCnpj">CNPJ</label>
-            <input id="quote-customerCnpj"
-              type="text"
-              formControlName="customerCnpj"
-              class="form-input"
-              maxlength="18"
-              (input)="onCnpjInput($event)"
-            />
-            <app-field-error [control]="customerForm.get('customerCnpj')" />
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <div class="form-card">
-      <div class="card-header card-header--actions">
-        <h2 class="card-title">Composição da Frota</h2>
+      <div class="fleet-heading">
+        <h2>{{ fleetTitle(vehicles.length) }}</h2>
         <button
-          mat-flat-button
-          color="primary"
+          mat-stroked-button
           type="button"
+          aria-label="Adicionar veículos"
           (click)="openAddVehicleDialog()"
         >
-          <mat-icon>add_circle_outline</mat-icon> Adicionar Veículos em Lote
+          Adicionar<span class="add-suffix">&nbsp;veículos</span>
         </button>
       </div>
 
-      <div class="step-content">
-        <div class="vehicles-table-container">
-          <table mat-table [dataSource]="vehicles" class="fleet-table">
-            <ng-container matColumnDef="licensePlate">
-              <th mat-header-cell *matHeaderCellDef>Placa</th>
-              <td
-                mat-cell
-                *matCellDef="let v"
-                class="font-medium text-gray-800"
-              >
-                {{ v.licensePlate }}
-              </td>
-            </ng-container>
+      <app-fleet-list
+        [vehicles]="vehicles"
+        (edit)="editVehicle($event)"
+        (remove)="removeVehicle($event)"
+      />
 
-            <ng-container matColumnDef="modelName">
-              <th mat-header-cell *matHeaderCellDef>Modelo</th>
-              <td
-                mat-cell
-                *matCellDef="let v"
-                class="text-gray-700 font-medium truncate max-w-[200px]"
-                [title]="v.modelName || ''"
-              >
-                {{ v.modelName || "N/A" }}
-              </td>
-            </ng-container>
+      @if (isApproved) {
+        <p class="messaging-tip">
+          Quer receber a proposta de verdade? Crie uma conta com um e-mail do
+          <a href="https://temp-mail.org/pt/" target="_blank" rel="noopener">temp-mail.org</a>
+          e aprove uma cotação.
+        </p>
+      }
 
-            <ng-container matColumnDef="fipeCode">
-              <th mat-header-cell *matHeaderCellDef>FIPE</th>
-              <td data-label="FIPE" mat-cell *matCellDef="let v" class="text-gray-600">
-                {{ v.fipeCode }}
-              </td>
-            </ng-container>
+      @if (summaryFirst && needsRecalculation && !isCalculating) {
+        <button
+          mat-flat-button
+          type="button"
+          class="recalculate-below"
+          (click)="onSubmit(true)"
+          [disabled]="isBusy"
+        >
+          Recalcular frota
+        </button>
+      }
+    </div>
 
-            <ng-container matColumnDef="yearId">
-              <th mat-header-cell *matHeaderCellDef>Ano</th>
-              <td data-label="Ano" mat-cell *matCellDef="let v" class="text-gray-600">
-                {{ v.yearId | modelYear }}
-              </td>
-            </ng-container>
+    <aside class="summary" [class.summary--first]="summaryFirst">
+      Prêmio total da frota
+      @if (quoteDetails?.totalPremium && !isCalculating) {
+        <p class="summary-value">
+          {{ quoteDetails?.totalPremium | currency: "BRL" : "symbol" }}
+        </p>
+      } @else {
+        <p class="summary-pending">
+          {{
+            isCalculating
+              ? "O valor aparece aqui assim que ficar pronto."
+              : "O valor aparece depois do cálculo."
+          }}
+        </p>
+      }
 
-            <ng-container matColumnDef="coverages">
-              <th mat-header-cell *matHeaderCellDef>Coberturas</th>
-              <td data-label="Coberturas" mat-cell *matCellDef="let v" class="text-gray-600">
-                <span
-                  class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded"
-                >
-                  {{ v.coverages?.length || 0 }} ativas
-                </span>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="calculatedPremium">
-              <th mat-header-cell *matHeaderCellDef>Prêmio</th>
-              <td data-label="Prêmio"
-                mat-cell
-                *matCellDef="let v"
-                class="font-semibold text-green-700"
-              >
-                {{
-                  v.calculatedPremium
-                    ? (v.calculatedPremium | currency: "BRL" : "symbol")
-                    : "-"
-                }}
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef class="text-right">
-                Ações
-              </th>
-              <td
-                mat-cell
-                *matCellDef="let v; let i = index"
-                class="text-right whitespace-nowrap"
-              >
-                <button
-                  mat-icon-button
-                  color="primary"
-                  type="button"
-                  (click)="editVehicle(i)"
-                  matTooltip="Editar veículo"
-                  [attr.aria-label]="'Editar veículo ' + v.licensePlate"
-                >
-                  <mat-icon>edit</mat-icon>
-                </button>
-
-                <button
-                  mat-icon-button
-                  color="warn"
-                  type="button"
-                  (click)="removeVehicle(i)"
-                  matTooltip="Remover veículo"
-                  [attr.aria-label]="'Remover veículo ' + v.licensePlate"
-                >
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr
-              mat-row
-              *matRowDef="let row; columns: displayedColumns"
-              class="hover:bg-gray-50 transition-colors"
-            ></tr>
-          </table>
-        </div>
-
-        @if (calculationStep) {
-          <div
-            #calculationProgress
-            class="calculation-progress"
-            aria-live="polite"
-          >
-            <ol>
-              @for (step of calculationSteps; track step.id) {
-                <li [class]="'step-' + stepState($index)">
-                  @switch (stepState($index)) {
-                    @case ("done") {
-                      <mat-icon>check_circle</mat-icon>
-                    }
-                    @case ("current") {
-                      <mat-spinner diameter="24"></mat-spinner>
-                    }
-                    @default {
-                      <mat-icon>radio_button_unchecked</mat-icon>
-                    }
+      @if (calculationStep) {
+        <div #calculationProgress class="calculation-progress" aria-live="polite">
+          <ol>
+            @for (step of calculationSteps; track step.id) {
+              <li [class]="'step-' + stepState($index)">
+                @switch (stepState($index)) {
+                  @case ("done") {
+                    <mat-icon>check_circle</mat-icon>
                   }
-                  {{ step.label }}
-                </li>
-              }
-            </ol>
-            @if (isCalculating) {
-              <p>O valor aparece aqui assim que ficar pronto.</p>
+                  @case ("current") {
+                    <mat-spinner diameter="24"></mat-spinner>
+                  }
+                  @default {
+                    <mat-icon>radio_button_unchecked</mat-icon>
+                  }
+                }
+                {{ step.label }}
+              </li>
             }
-          </div>
+          </ol>
+        </div>
+      }
+
+      <p class="vehicles-error" aria-live="polite">{{
+        submitted && vehicles.length === 0
+          ? "Adicione pelo menos um veículo para continuar."
+          : ""
+      }}</p>
+
+      <div class="summary-actions">
+        @if (isApproved) {
+          <button
+            mat-flat-button
+            type="button"
+            (click)="onDownloadProposal()"
+            [disabled]="isActionProcessing"
+          >
+            Baixar proposta
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="onResendEmail()"
+            [disabled]="isActionProcessing"
+          >
+            Reenviar por e-mail
+          </button>
+        } @else if (quoteDetails?.totalPremium) {
+          <button
+            mat-flat-button
+            type="button"
+            (click)="onApproveQuote()"
+            [disabled]="isBusy || customerForm.invalid"
+          >
+            Aprovar cotação
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="onSubmit(true)"
+            [disabled]="isBusy"
+          >
+            Recalcular frota
+          </button>
+        } @else {
+          <button
+            mat-flat-button
+            type="button"
+            (click)="onSubmit(true)"
+            [disabled]="isBusy"
+          >
+            {{ needsRecalculation ? "Recalcular frota" : "Calcular frota" }}
+          </button>
+        }
+
+        @if (!isApproved) {
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="onSubmit(false)"
+            [disabled]="isBusy"
+          >
+            Salvar alterações
+          </button>
         }
 
         @if (quoteDetails?.totalPremium && !isCalculating) {
-          <div class="premium-summary-container">
-            <div class="premium-summary-content">
-              <p class="premium-summary-label">Prêmio Total da Frota</p>
-              <p class="premium-summary-value">
-                {{ quoteDetails?.totalPremium | currency: "BRL" : "symbol" }}
-              </p>
-            </div>
-          </div>
-
-          <div class="ai-pitch-container">
-            <button 
-              mat-stroked-button 
-              color="primary" 
-              (click)="generateAIPitch()" 
-              [disabled]="isGeneratingPitch">
-              <mat-icon>auto_awesome</mat-icon> 
-              {{ isGeneratingPitch ? 'Processando com IA...' : 'Gerar Argumento de Venda (IA)' }}
-            </button>
-
-            @if (salesPitch) {
-              <div class="ai-pitch-box">
-                <strong>Sugestão de WhatsApp:</strong>
-                <p>{{ salesPitch }}</p>
-                <div class="ai-pitch-actions">
-                  <button mat-stroked-button type="button" (click)="copyPitch()">
-                    <mat-icon>content_copy</mat-icon> Copiar
-                  </button>
-                  <a
-                    mat-stroked-button
-                    [href]="whatsappUrl"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <mat-icon>open_in_new</mat-icon> Abrir no WhatsApp
-                  </a>
-                </div>
-              </div>
-            }
-          </div>
-        }
-
-        @if (isApproved) {
-          <div
-            class="w-full mt-4 p-4 bg-indigo-50 border border-indigo-200 rounded-lg flex items-start gap-3"
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="generateAIPitch()"
+            [disabled]="isGeneratingPitch"
           >
-            <mat-icon class="text-indigo-600 mt-0.5 shrink-0">lightbulb</mat-icon>
-            <p class="text-sm text-indigo-900 m-0">
-              <strong>Quer ver a mensageria na prática?</strong> Crie uma nova
-              conta utilizando um e-mail do
-              <a
-                href="https://temp-mail.org/pt/"
-                target="_blank"
-                class="font-bold underline hover:text-indigo-700"
-                >temp-mail.org</a
-              >
-              e aprove uma cotação para receber a proposta real em PDF.
-            </p>
-          </div>
+            {{
+              isGeneratingPitch ? "Escrevendo..." : "Escrever mensagem de venda"
+            }}
+          </button>
         }
-
-        <div class="step-actions split-actions">
-          <p class="vehicles-error" aria-live="polite">
-            @if (submitted && vehicles.length === 0) {
-              Adicione pelo menos um veículo para continuar.
-            }
-          </p>
-
-          @if (!isApproved) {
-            <div class="flex gap-4 items-center">
-              <button
-                mat-stroked-button
-                color="primary"
-                type="button"
-                (click)="onSubmit(false)"
-                [disabled]="isSubmitting || isCalculating || isActionProcessing"
-              >
-                Salvar Alterações
-              </button>
-
-              <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                (click)="onSubmit(true)"
-                [disabled]="isSubmitting || isCalculating || isActionProcessing"
-              >
-                <mat-icon>calculate</mat-icon>
-                {{
-                  quoteDetails?.totalPremium || needsRecalculation
-                    ? "Recalcular Frota"
-                    : "Calcular Frota"
-                }}
-              </button>
-
-              @if (quoteDetails?.totalPremium) {
-                <button
-                  mat-flat-button
-                  color="accent"
-                  type="button"
-                  (click)="onApproveQuote()"
-                  [disabled]="
-                    isSubmitting ||
-                    isCalculating ||
-                    isActionProcessing ||
-                    customerForm.invalid
-                  "
-                >
-                  <mat-icon>check_circle</mat-icon> Aprovar Cotação
-                </button>
-              }
-            </div>
-          } @else {
-            <div class="flex gap-4 items-center">
-              <div
-                class="approved-badge"
-              >
-                <mat-icon>verified</mat-icon> Proposta gerada
-              </div>
-              <button
-                mat-stroked-button
-                color="primary"
-                type="button"
-                (click)="onResendEmail()"
-                [disabled]="isActionProcessing"
-              >
-                <mat-icon>send</mat-icon> Reenviar E-mail
-              </button>
-              <button
-                mat-flat-button
-                color="primary"
-                type="button"
-                (click)="onDownloadProposal()"
-                [disabled]="isActionProcessing"
-              >
-                <mat-icon>download</mat-icon> Baixar Proposta (PDF)
-              </button>
-            </div>
-          }
-        </div>
       </div>
-    </div>
-  }
-</div>
+
+      @if (salesPitch) {
+        <div class="sales-message">
+          <strong>Mensagem para o cliente</strong>
+          <p>{{ salesPitch }}</p>
+          <div class="sales-message-actions">
+            <button type="button" class="text-link" (click)="copyPitch()">
+              Copiar
+            </button>
+            <a
+              class="text-link"
+              [href]="whatsappUrl"
+              target="_blank"
+              rel="noopener"
+              >Abrir no WhatsApp</a
+            >
+          </div>
+        </div>
+      }
+
+      @if (isApproved) {
+        <p class="summary-note">
+          <strong>Você pode reaproveitar esta cotação.</strong> Se editar, o
+          prêmio é apagado e precisa ser calculado de novo.
+        </p>
+      } @else if (needsRecalculation && !isCalculating) {
+        <p class="summary-note summary-note--changed" role="status">
+          <strong>A cotação mudou e o prêmio foi apagado.</strong> Calcule de
+          novo para ver o novo valor. Se sair sem salvar, nada muda.
+        </p>
+      }
+    </aside>
+  </div>
+}

@@ -15,7 +15,6 @@ import {
   MatDialogModule,
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { AsyncPipe, CommonModule } from '@angular/common';
@@ -72,7 +71,6 @@ export interface QuoteVehicleDialogData {
     FieldErrorComponent,
     MatDialogModule,
     MatButtonModule,
-    MatIconModule,
     MatAutocompleteModule,
     MatCheckboxModule,
     AsyncPipe,

@@ -1,69 +1,91 @@
-@reference "../../../styles.scss";
-
-.layout-container {
-  @apply h-screen bg-gray-50;
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 60px;
+  padding: 0 48px;
+  background: var(--navy);
+  color: #ffffff;
 }
 
-.sidebar {
-  @apply w-64 border-r border-gray-200 flex flex-col justify-between;
+.brand {
+  margin-right: auto;
+  font-size: 22px;
+  font-weight: 600;
 }
 
-.sidebar-header {
-  @apply h-16 flex items-center px-6 border-b border-gray-200;
-}
+.topbar-button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
 
-.brand-icon {
-  @apply mr-2;
-}
-
-.brand-title {
-  @apply text-xl font-bold text-gray-800;
-}
-
-.sidebar-nav {
-  @apply flex-1 pt-2;
-}
-
-.active-link {
-  @apply bg-blue-50;
-
-  .mdc-list-item__primary-text {
-    @apply text-blue-700 font-bold;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 
-.sidebar-footer {
-  @apply p-4 border-t border-gray-200 mt-auto;
+.profile-name {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  color: #dbe7f5;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.logout-button {
-  @apply w-full flex justify-start px-2;
+.profile-menu-label {
+  display: none;
 }
 
-.main-wrapper {
-  @apply flex flex-col overflow-hidden;
-}
-
-.topbar {
-  @apply bg-white border-b border-gray-200 shadow-sm px-6;
-}
-
-.topbar-title {
-  @apply text-lg font-semibold text-gray-800;
+.brand:focus-visible,
+.topbar-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
 }
 
 .profile-info {
-  @apply px-4 py-3 flex flex-col text-sm text-gray-600 border-b border-gray-200 break-words;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
 
   strong {
-    @apply text-gray-800;
+    color: var(--ink);
+    font-weight: 600;
   }
 }
 
-.spacer {
-  @apply flex-auto;
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 48px 96px;
 }
 
-.content-area {
-  @apply flex-1 p-4 md:p-8 overflow-y-auto bg-gray-50;
+@media (max-width: 767px) {
+  .topbar {
+    height: 56px;
+    padding: 0 18px;
+  }
+
+  .logout-button,
+  .profile-name {
+    display: none;
+  }
+
+  .profile-menu-label {
+    display: inline;
+  }
+
+  .page {
+    padding: 24px 18px 96px;
+  }
 }

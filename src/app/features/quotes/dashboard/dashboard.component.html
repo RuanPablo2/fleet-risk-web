@@ -1,187 +1,95 @@
-<div class="dashboard-container">
-  <div class="dashboard-header">
-    <div>
-      <h1 class="page-title">Visão Geral</h1>
-      <p class="page-subtitle">Acompanhe o funil de vendas da sua corretora.</p>
-    </div>
-    <button mat-flat-button color="primary" routerLink="/quotes/new">
-      <mat-icon>add</mat-icon>
-      Nova Cotação
-    </button>
-  </div>
-
-  <div class="kpi-grid">
-    <mat-card class="kpi-card card-pending">
-      <mat-card-content class="kpi-content">
-        <div class="kpi-info">
-          <p class="kpi-title">Rascunhos Pendentes</p>
-          <h3 class="kpi-value">{{ kpis.pending }}</h3>
-        </div>
-        <div class="kpi-icon-wrapper icon-pending">
-          <mat-icon>edit_document</mat-icon>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card card-calculated">
-      <mat-card-content class="kpi-content">
-        <div class="kpi-info">
-          <p class="kpi-title">Aguardando Aprovação</p>
-          <h3 class="kpi-value">{{ kpis.calculated }}</h3>
-        </div>
-        <div class="kpi-icon-wrapper icon-calculated">
-          <mat-icon>hourglass_empty</mat-icon>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card card-approved">
-      <mat-card-content class="kpi-content">
-        <div class="kpi-info">
-          <p class="kpi-title">Cotações Aprovadas</p>
-          <h3 class="kpi-value">{{ kpis.approved }}</h3>
-        </div>
-        <div class="kpi-icon-wrapper icon-approved">
-          <mat-icon>check_circle</mat-icon>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <div class="filter-bar form-card mb-6 mt-2">
-    <form [formGroup]="filterForm" class="filter-grid">
-      <div class="filter-group">
-        <label class="filter-label" for="filter-term">Buscar Segurado</label>
-        <div class="search-input-wrapper">
-          <mat-icon class="search-icon">search</mat-icon>
-          <input id="filter-term"
-            type="text"
-            formControlName="term"
-            class="filter-input with-icon"
-            placeholder="Nome, Razão Social ou CNPJ"
-          />
-        </div>
-      </div>
-
-      <div class="filter-group">
-        <label class="filter-label" for="filter-status">Status da Cotação</label>
-        <select id="filter-status" formControlName="status" class="filter-input">
-          <option value="">Todos os Status</option>
-          <option value="PENDING">Pendentes (Rascunhos)</option>
-          <option value="CALCULATED">Calculados</option>
-          <option value="APPROVED">Aprovados</option>
-        </select>
-      </div>
-
-      @if (filterForm.value.term || filterForm.value.status) {
-        <div class="filter-action">
-          <button
-            mat-button
-            color="warn"
-            type="button"
-            (click)="clearFilters()"
-          >
-            Limpar
-          </button>
-        </div>
-      }
-    </form>
-  </div>
-
-  <div class="table-card">
-    <div class="table-container">
-      <table mat-table [dataSource]="quotes" class="dashboard-table">
-        <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef>ID</th>
-          <td mat-cell *matCellDef="let q" class="font-semibold text-gray-700">
-            #{{ q.id }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="customerName">
-          <th mat-header-cell *matHeaderCellDef>Segurado / Razão Social</th>
-          <td mat-cell *matCellDef="let q" class="font-medium text-gray-900">
-            {{ q.customerName }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="customerCnpj">
-          <th mat-header-cell *matHeaderCellDef>CNPJ</th>
-          <td mat-cell *matCellDef="let q" class="text-gray-500">
-            {{ q.customerCnpj }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="totalPremium">
-          <th mat-header-cell *matHeaderCellDef>Prêmio Total</th>
-          <td data-label="Prêmio total" mat-cell *matCellDef="let q" class="font-semibold text-gray-800">
-            @if (q.totalPremium) {
-              {{ q.totalPremium | currency: "BRL" : "symbol" }}
-            } @else {
-              <span class="text-gray-400 font-normal">—</span>
-            }
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>Status</th>
-          <td mat-cell *matCellDef="let q">
-            <span class="status-badge" [ngClass]="getStatusClass(q.status)">
-              {{ getStatusLabel(q.status) }}
-            </span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="text-center">Ações</th>
-          <td mat-cell *matCellDef="let q" class="text-center">
-            <button
-              mat-icon-button
-              color="primary"
-              [routerLink]="['/quotes/edit', q.id]"
-              matTooltip="Abrir cotação"
-              [attr.aria-label]="'Abrir cotação ' + q.id"
-            >
-              <mat-icon>edit</mat-icon>
-            </button>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: displayedColumns"
-          class="hover:bg-gray-50 transition-colors"
-        ></tr>
-      </table>
-
-      @if (emptyReason && !isLoading) {
-        <div class="empty-state">
-          @if (emptyReason === "filters") {
-            <mat-icon class="empty-icon">search_off</mat-icon>
-            <p>Nenhuma cotação encontrada com esses filtros.</p>
-            <button mat-stroked-button type="button" (click)="clearFilters()">
-              Limpar filtros
-            </button>
-          } @else {
-            <mat-icon class="empty-icon">description</mat-icon>
-            <p>Você ainda não tem cotações.</p>
-            <button mat-stroked-button type="button" routerLink="/quotes/new">
-              Criar primeira cotação
-            </button>
-          }
-        </div>
-      }
-    </div>
-
-    <mat-paginator
-      [length]="totalElements"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[5, 10, 20]"
-      [pageIndex]="currentPage"
-      (page)="onPageChange($event)"
-      aria-label="Selecione a página"
-    >
-    </mat-paginator>
-  </div>
+<div class="heading">
+  <h1 class="page-title">Cotações</h1>
+  <a mat-flat-button routerLink="/quotes/new">Nova cotação</a>
 </div>
+
+<div class="filters" [formGroup]="filterForm">
+  <div class="tabs" role="group" aria-label="Filtrar por situação">
+    @for (tab of tabs; track tab.status) {
+      <button
+        type="button"
+        class="tab"
+        [attr.aria-pressed]="filterForm.value.status === tab.status"
+        (click)="selectStatus(tab.status)"
+      >
+        {{ tab.label }} <span>{{ tab.count }}</span>
+      </button>
+    }
+  </div>
+
+  <input
+    type="search"
+    formControlName="term"
+    class="form-input search"
+    placeholder="Buscar por nome ou CNPJ"
+    aria-label="Buscar por nome ou CNPJ"
+  />
+</div>
+
+@if (quotes.length > 0) {
+  <table class="quotes">
+    <thead>
+      <tr>
+        <th scope="col">Nº</th>
+        <th scope="col">Segurado</th>
+        <th scope="col">CNPJ</th>
+        <th scope="col">Situação</th>
+        <th scope="col" class="number">Prêmio total</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (quote of quotes; track quote.id) {
+        <tr>
+          <td class="quote-id"><span class="id-prefix">Nº </span>{{ quote.id }}</td>
+          <td class="quote-name">{{ quote.customerName }}</td>
+          <td class="quote-cnpj">{{ quote.customerCnpj }}</td>
+          <td class="quote-status">
+            <span class="status" [ngClass]="getStatusClass(quote.status)">{{
+              getStatusLabel(quote.status)
+            }}</span>
+          </td>
+          <td class="quote-premium number">
+            {{
+              quote.totalPremium
+                ? (quote.totalPremium | currency: "BRL" : "symbol")
+                : "—"
+            }}
+          </td>
+          <td class="quote-action number">
+            <a
+              class="text-link"
+              [routerLink]="['/quotes/edit', quote.id]"
+              [attr.aria-label]="'Abrir cotação ' + quote.id"
+              >Abrir</a
+            >
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+@if (emptyReason && !isLoading) {
+  <div class="empty-state">
+    @if (emptyReason === "filters") {
+      <p>Nenhuma cotação encontrada com esses filtros.</p>
+      <button mat-stroked-button type="button" (click)="clearFilters()">
+        Limpar filtros
+      </button>
+    } @else {
+      <p>Você ainda não tem cotações.</p>
+      <a mat-stroked-button routerLink="/quotes/new">Criar primeira cotação</a>
+    }
+  </div>
+}
+
+<mat-paginator
+  [length]="totalElements"
+  [pageSize]="pageSize"
+  [pageSizeOptions]="[5, 10, 20]"
+  [pageIndex]="currentPage"
+  (page)="onPageChange($event)"
+  aria-label="Selecione a página"
+>
+</mat-paginator>

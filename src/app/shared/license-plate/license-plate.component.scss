@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  width: 112px;
+  overflow: hidden;
+  border: 2px solid #17212e;
+  border-radius: 5px;
+  background: #d5d8da;
+  color: #17212e;
+  font: 700 21px/27px "Barlow Semi Condensed", Barlow, sans-serif;
+  letter-spacing: 0.03em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.country {
+  display: block;
+  font: 600 8px/10px Barlow, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+:host(.mercosul) {
+  background: #ffffff;
+
+  .country {
+    background: #123f9c;
+    color: #ffffff;
+  }
+}

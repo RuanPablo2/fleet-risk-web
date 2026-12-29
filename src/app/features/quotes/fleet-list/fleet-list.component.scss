@@ -1,0 +1,64 @@
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  gap: 22px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+app-license-plate {
+  align-self: start;
+}
+
+strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 2px 0 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+  }
+}
+
+.side {
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.empty {
+  display: block;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 599px) {
+  li {
+    grid-template-columns: 112px 1fr;
+    gap: 10px 14px;
+  }
+
+  .side {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}
