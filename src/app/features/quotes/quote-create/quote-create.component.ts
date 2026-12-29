@@ -18,6 +18,7 @@ import {
   VehicleQuote,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
 import { cnpjValidator } from '../../../core/utils/cnpj.validator';
@@ -43,6 +44,7 @@ import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehic
 export class QuoteCreateComponent implements OnInit {
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
+  private notifications = inject(NotificationService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -154,7 +156,7 @@ export class QuoteCreateComponent implements OnInit {
               },
               error: (err) => {
                 console.error('Erro ao acionar cálculo:', err);
-                alert(
+                this.notifications.error(
                   `Rascunho salvo, mas o cálculo não foi feito. ${getApiErrorMessage(err, 'Tente calcular novamente em instantes.')}`,
                 );
                 this.router.navigate(['/quotes/edit', response.id]);
@@ -166,7 +168,7 @@ export class QuoteCreateComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao criar cotação:', err);
-          alert(
+          this.notifications.error(
             getApiErrorMessage(err, 'Não foi possível salvar a cotação.'),
           );
           this.isSubmitting = false;

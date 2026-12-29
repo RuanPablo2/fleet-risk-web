@@ -1,4 +1,11 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -11,6 +18,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { Clipboard } from '@angular/cdk/clipboard';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CurrencyPipe } from '@angular/common';
 
@@ -21,14 +29,27 @@ import {
 } from '../../../core/services/quote.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
 import { cnpjValidator } from '../../../core/utils/cnpj.validator';
 
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
 
 const POLLING_INTERVAL_MS = 3000;
 const MAX_POLLING_ATTEMPTS = 20;
+
+type CalculationStep = 'sending' | 'calculating' | 'done';
+
+const CALCULATION_STEPS: { id: CalculationStep; label: string }[] = [
+  { id: 'sending', label: 'Enviar a frota' },
+  { id: 'calculating', label: 'Calcular o prêmio' },
+  { id: 'done', label: 'Prêmio pronto' },
+];
 
 @Component({
   selector: 'app-quote-edit',
@@ -51,10 +72,12 @@ const MAX_POLLING_ATTEMPTS = 20;
 export class QuoteEditComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
+  private notifications = inject(NotificationService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private websocketService = inject(WebsocketService);
   private dialog = inject(MatDialog);
+  private clipboard = inject(Clipboard);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   salesPitch: string = '';
@@ -67,6 +90,9 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   isCalculating = false;
   isActionProcessing = false;
   isApproved = false;
+  needsRecalculation = false;
+  calculationStep: CalculationStep | null = null;
+  readonly calculationSteps = CALCULATION_STEPS;
   quoteDetails?: QuoteDetails;
   private pollInterval?: ReturnType<typeof setInterval>;
 
@@ -90,6 +116,39 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
     'actions',
   ];
 
+  @ViewChild('calculationProgress')
+  set calculationProgress(element: ElementRef<HTMLElement> | undefined) {
+    element?.nativeElement.scrollIntoView({ block: 'center' });
+  }
+
+  get status(): { label: string; cssClass: string } {
+    if (this.isCalculating) {
+      return { label: 'Calculando', cssClass: 'status-calculated' };
+    }
+    if (this.needsRecalculation) {
+      return { label: 'Precisa recalcular', cssClass: 'status-changed' };
+    }
+    if (this.isApproved) {
+      return { label: 'Aprovado', cssClass: 'status-approved' };
+    }
+    if (this.quoteDetails?.totalPremium) {
+      return { label: 'Calculado', cssClass: 'status-calculated' };
+    }
+    return { label: 'Pendente', cssClass: 'status-pending' };
+  }
+
+  get whatsappUrl(): string {
+    return `https://wa.me/?text=${encodeURIComponent(this.salesPitch)}`;
+  }
+
+  stepState(index: number): 'done' | 'current' | 'waiting' {
+    const current = CALCULATION_STEPS.findIndex(
+      (step) => step.id === this.calculationStep,
+    );
+    if (index < current || this.calculationStep === 'done') return 'done';
+    return index === current ? 'current' : 'waiting';
+  }
+
   ngOnInit() {
     this.quoteId = Number(this.route.snapshot.paramMap.get('id'));
     this.loadQuoteData();
@@ -97,6 +156,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
     if (history.state && history.state.isCalculating) {
       this.isCalculating = true;
       this.isSubmitting = true;
+      this.calculationStep = 'calculating';
       this.startPollingFallback();
     }
 
@@ -105,10 +165,11 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
     });
 
     this.websocketService.watchQuoteStatus(this.quoteId).subscribe((status) => {
-      if (status === 'CALCULATED') {
-        console.log('Recarregando a tela...');
-        this.isSubmitting = false;
-        this.isCalculating = false;
+      if (status !== 'CALCULATED') return;
+
+      if (this.isCalculating) {
+        this.checkCalculation();
+      } else {
         this.loadQuoteData();
       }
     });
@@ -123,6 +184,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
       next: (quote: QuoteDetails) => {
         this.quoteDetails = quote;
         this.isApproved = quote.status === 'APPROVED';
+        this.needsRecalculation = false;
 
         this.customerForm.patchValue(
           {
@@ -145,7 +207,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Erro ao carregar cotação:', err);
-        alert(
+        this.notifications.error(
           getApiErrorMessage(
             err,
             'Não foi possível carregar a cotação.',
@@ -162,9 +224,13 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
         this.quoteDetails.totalPremium = null;
       }
       this.isApproved = false;
-      console.log(
-        'Cotação alterada! Prêmio invalidado, necessário recalcular.',
-      );
+      this.needsRecalculation = true;
+      this.vehicles = this.vehicles.map((vehicle) => ({
+        ...vehicle,
+        calculatedPremium: null,
+      }));
+      this.calculationStep = null;
+      this.salesPitch = '';
     }
   }
 
@@ -246,13 +312,25 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Erro ao gerar mensagem com a IA:', err);
-        this.salesPitch = getApiErrorMessage(
-          err,
-          'Não foi possível gerar a mensagem. Tente novamente.',
+        this.notifications.error(
+          getApiErrorMessage(
+            err,
+            'Não foi possível gerar a mensagem. Tente novamente.',
+          ),
         );
         this.isGeneratingPitch = false;
       }
     });
+  }
+
+  copyPitch() {
+    if (this.clipboard.copy(this.salesPitch)) {
+      this.notifications.success('Mensagem copiada.');
+    } else {
+      this.notifications.error(
+        'Não foi possível copiar. Selecione o texto e copie manualmente.',
+      );
+    }
   }
 
   onSubmit(shouldCalculate: boolean) {
@@ -271,21 +349,22 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
 
       if (shouldCalculate) {
         this.isCalculating = true;
+        this.calculationStep = 'sending';
+        this.salesPitch = '';
         this.quoteService.calculateQuote(this.quoteId, payload).subscribe({
           next: () => {
-            console.log('Cálculo enviado para a fila. Aguardando retorno...');
+            this.calculationStep = 'calculating';
             this.startPollingFallback();
           },
           error: (err) => {
             console.error('Erro ao calcular:', err);
-            alert(
+            this.notifications.error(
               getApiErrorMessage(
                 err,
                 'Não foi possível calcular a cotação. Tente novamente em instantes.',
               ),
             );
-            this.isSubmitting = false;
-            this.isCalculating = false;
+            this.stopCalculation();
           },
         });
       } else {
@@ -293,7 +372,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
           next: () => this.router.navigate(['/quotes']),
           error: (err) => {
             console.error('Erro ao atualizar:', err);
-            alert(
+            this.notifications.error(
               getApiErrorMessage(
                 err,
                 'Não foi possível salvar as alterações.',
@@ -307,41 +386,58 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   }
 
   onApproveQuote() {
-    if (
-      confirm('Confirma a aprovação desta cotação? A proposta será gerada.')
-    ) {
-      this.isActionProcessing = true;
-      this.quoteService.approveQuote(this.quoteId).subscribe({
-        next: () => {
-          alert('Cotação aprovada com sucesso! O documento está sendo gerado.');
-          this.loadQuoteData();
-          this.isActionProcessing = false;
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(
+        ConfirmDialogComponent,
+        {
+          width: '440px',
+          maxWidth: '95vw',
+          data: {
+            title: `Aprovar a cotação #${this.quoteId}?`,
+            message:
+              'A proposta em PDF será gerada e enviada para o seu e-mail.',
+            confirmLabel: 'Aprovar',
+          },
         },
-        error: (err) => {
-          console.error('Erro ao aprovar cotação', err);
-          alert(
-            getApiErrorMessage(
-              err,
-              'Não foi possível aprovar a cotação.',
-            ),
-          );
-          this.isActionProcessing = false;
-        },
+      )
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) this.approveQuote();
       });
-    }
+  }
+
+  private approveQuote() {
+    this.isActionProcessing = true;
+    this.quoteService.approveQuote(this.quoteId).subscribe({
+      next: () => {
+        this.notifications.success(
+          'Cotação aprovada! A proposta será enviada para o seu e-mail.',
+        );
+        this.calculationStep = null;
+        this.loadQuoteData();
+        this.isActionProcessing = false;
+      },
+      error: (err) => {
+        console.error('Erro ao aprovar cotação', err);
+        this.notifications.error(
+          getApiErrorMessage(err, 'Não foi possível aprovar a cotação.'),
+        );
+        this.isActionProcessing = false;
+      },
+    });
   }
 
   onResendEmail() {
     this.isActionProcessing = true;
     this.quoteService.resendDocument(this.quoteId).subscribe({
       next: () => {
-        alert(
-          'Comando enviado! O e-mail com a proposta será reenviado em instantes.',
+        this.notifications.success(
+          'A proposta será reenviada para o seu e-mail em instantes.',
         );
         this.isActionProcessing = false;
       },
       error: (err) => {
-        alert(
+        this.notifications.error(
           getApiErrorMessage(
             err,
             'Não foi possível solicitar o reenvio da proposta.',
@@ -367,7 +463,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
         this.isActionProcessing = false;
       },
       error: (err) => {
-        alert(
+        this.notifications.error(
           err.status === 404
             ? 'O PDF ainda não está disponível. Aguarde alguns instantes ou solicite o reenvio da proposta.'
             : getApiErrorMessage(err, 'Não foi possível baixar a proposta.'),
@@ -388,27 +484,37 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
       }
 
       if (attempts >= MAX_POLLING_ATTEMPTS) {
-        clearInterval(this.pollInterval);
-        this.isCalculating = false;
-        this.isSubmitting = false;
-        alert(
+        this.stopCalculation();
+        this.notifications.error(
           'O cálculo está demorando mais que o esperado. Tente calcular novamente em instantes.',
         );
         return;
       }
       attempts++;
-
-      this.quoteService.getQuoteById(this.quoteId).subscribe({
-        next: (quote) => {
-          if (quote.status === 'CALCULATED' || quote.status === 'APPROVED') {
-            console.log('🔄 Fallback: O cálculo já terminou no backend!');
-            this.isCalculating = false;
-            this.isSubmitting = false;
-            this.loadQuoteData();
-            clearInterval(this.pollInterval);
-          }
-        },
-      });
+      this.checkCalculation();
     }, POLLING_INTERVAL_MS);
+  }
+
+  private checkCalculation() {
+    if (this.calculationStep !== 'calculating') return;
+
+    this.quoteService.getQuoteById(this.quoteId).subscribe({
+      next: (quote) => {
+        const isReady =
+          quote.status === 'CALCULATED' || quote.status === 'APPROVED';
+        if (!isReady || this.calculationStep !== 'calculating') return;
+
+        this.stopCalculation();
+        this.calculationStep = 'done';
+        this.loadQuoteData();
+      },
+    });
+  }
+
+  private stopCalculation() {
+    clearInterval(this.pollInterval);
+    this.isCalculating = false;
+    this.isSubmitting = false;
+    this.calculationStep = null;
   }
 }

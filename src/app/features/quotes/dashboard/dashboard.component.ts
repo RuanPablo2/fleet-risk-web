@@ -14,6 +14,7 @@ import {
   QuoteKpiResponse,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -34,6 +35,7 @@ import { getApiErrorMessage } from '../../../core/utils/api-error';
 })
 export class DashboardComponent implements OnInit {
   private quoteService = inject(QuoteService);
+  private notifications = inject(NotificationService);
   private fb = inject(FormBuilder);
 
   quotes: QuoteResponse[] = [];
@@ -93,7 +95,7 @@ export class DashboardComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao carregar cotações:', err);
-          alert(
+          this.notifications.error(
             getApiErrorMessage(err, 'Não foi possível carregar as cotações.'),
           );
           this.isLoading = false;

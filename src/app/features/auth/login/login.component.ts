@@ -8,6 +8,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
 import { MatIconModule } from '@angular/material/icon';
@@ -22,6 +23,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   loginForm: FormGroup = this.fb.group({
@@ -39,7 +41,7 @@ export class LoginComponent {
         },
         error: (err) => {
           console.error('🚨 Erro no login:', err);
-          alert(
+          this.notifications.error(
             getApiErrorMessage(
               err,
               'Não foi possível entrar agora. Tente novamente em instantes.',

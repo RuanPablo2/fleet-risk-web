@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
+import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LoginComponent } from './login.component';
 
@@ -10,12 +11,18 @@ describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
   let authService: jasmine.SpyObj<AuthService>;
+  let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
+    notifications = jasmine.createSpyObj('NotificationService', [
+      'success',
+      'error',
+    ]);
     authService = jasmine.createSpyObj('AuthService', ['login']);
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: [
+        { provide: NotificationService, useValue: notifications },
         provideRouter([]),
         { provide: AuthService, useValue: authService },
       ],
@@ -41,7 +48,6 @@ describe('LoginComponent', () => {
   });
 
   it('should show when the credentials are wrong', () => {
-    spyOn(window, 'alert');
     spyOn(console, 'error');
     authService.login.and.returnValue(
       throwError(
@@ -56,7 +62,7 @@ describe('LoginComponent', () => {
 
     component.onSubmit();
 
-    expect(window.alert).toHaveBeenCalledOnceWith(
+    expect(notifications.error).toHaveBeenCalledOnceWith(
       'E-mail ou senha incorretos.',
     );
   });

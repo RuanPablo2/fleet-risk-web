@@ -38,6 +38,7 @@ import {
   VehicleQuote,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
 
@@ -82,6 +83,7 @@ export interface QuoteVehicleDialogData {
 export class QuoteVehicleDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private vehicleService = inject(VehicleService);
+  private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   public dialogRef = inject(MatDialogRef<QuoteVehicleDialogComponent>);
 
@@ -136,6 +138,10 @@ export class QuoteVehicleDialogComponent implements OnInit {
   });
 
   ngOnInit() {
+    this.modelSearchControl.valueChanges.subscribe((value) => {
+      if (typeof value === 'string') this.clearSelectedModel();
+    });
+
     this.filteredVehicles$ = this.modelSearchControl.valueChanges.pipe(
       debounceTime(400),
       distinctUntilChanged(),
@@ -199,6 +205,13 @@ export class QuoteVehicleDialogComponent implements OnInit {
     return vehicle ? `${vehicle.name} (FIPE: ${vehicle.fipeCode})` : '';
   }
 
+  private clearSelectedModel() {
+    this.availableYears = [];
+    this.form
+      .get('vehicleBase')
+      ?.patchValue({ fipeCode: '', modelName: '', yearId: '' });
+  }
+
   onVehicleSelected(vehicle: VehicleSearchResult) {
     this.form.get('vehicleBase')?.patchValue({
       fipeCode: vehicle.fipeCode,
@@ -221,7 +234,7 @@ export class QuoteVehicleDialogComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching FIPE years:', err);
-        alert(
+        this.notifications.error(
           getApiErrorMessage(
             err,
             'Não foi possível carregar os anos deste modelo.',

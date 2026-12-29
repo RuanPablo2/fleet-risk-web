@@ -7,7 +7,14 @@
     </div>
     <div class="header-content">
       <div>
-        <h1 class="page-title">Editar Cotação #{{ quoteId }}</h1>
+        <div class="title-row">
+          <h1 class="page-title">Cotação #{{ quoteId }}</h1>
+          @if (!isLoadingData) {
+            <span class="status-badge" [class]="status.cssClass">
+              {{ status.label }}
+            </span>
+          }
+        </div>
         <p class="page-subtitle">
           Ajuste os dados do segurado ou a composição da frota.
         </p>
@@ -20,6 +27,24 @@
       <mat-spinner diameter="40"></mat-spinner>
     </div>
   } @else {
+    @if (isApproved) {
+      <div class="notice notice--approved">
+        <mat-icon>info</mat-icon>
+        <p>
+          <strong>Você pode reaproveitar esta cotação.</strong> Ao editar, o
+          prêmio é apagado e será preciso calcular de novo.
+        </p>
+      </div>
+    } @else if (needsRecalculation && !isCalculating) {
+      <div class="notice notice--changed" role="status">
+        <mat-icon>warning</mat-icon>
+        <p>
+          <strong>A cotação mudou e o prêmio foi apagado.</strong> Calcule de
+          novo para ver o novo valor. Se sair sem salvar, nada muda.
+        </p>
+      </div>
+    }
+
     <div class="form-card mb-6">
       <div class="card-header">
         <h2 class="card-title">Dados do Segurado</h2>
@@ -174,7 +199,37 @@
           </table>
         </div>
 
-        @if (quoteDetails?.totalPremium) {
+        @if (calculationStep) {
+          <div
+            #calculationProgress
+            class="calculation-progress"
+            aria-live="polite"
+          >
+            <ol>
+              @for (step of calculationSteps; track step.id) {
+                <li [class]="'step-' + stepState($index)">
+                  @switch (stepState($index)) {
+                    @case ("done") {
+                      <mat-icon>check_circle</mat-icon>
+                    }
+                    @case ("current") {
+                      <mat-spinner diameter="24"></mat-spinner>
+                    }
+                    @default {
+                      <mat-icon>radio_button_unchecked</mat-icon>
+                    }
+                  }
+                  {{ step.label }}
+                </li>
+              }
+            </ol>
+            @if (isCalculating) {
+              <p>O valor aparece aqui assim que ficar pronto.</p>
+            }
+          </div>
+        }
+
+        @if (quoteDetails?.totalPremium && !isCalculating) {
           <div class="premium-summary-container">
             <div class="premium-summary-content">
               <p class="premium-summary-label">Prêmio Total da Frota</p>
@@ -198,6 +253,19 @@
               <div class="ai-pitch-box">
                 <strong>Sugestão de WhatsApp:</strong>
                 <p>{{ salesPitch }}</p>
+                <div class="ai-pitch-actions">
+                  <button mat-stroked-button type="button" (click)="copyPitch()">
+                    <mat-icon>content_copy</mat-icon> Copiar
+                  </button>
+                  <a
+                    mat-stroked-button
+                    [href]="whatsappUrl"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <mat-icon>open_in_new</mat-icon> Abrir no WhatsApp
+                  </a>
+                </div>
               </div>
             }
           </div>
@@ -231,13 +299,6 @@
 
           @if (!isApproved) {
             <div class="flex gap-4 items-center">
-              @if (isCalculating) {
-                <div class="text-blue-600 font-medium flex items-center gap-2">
-                  <mat-spinner diameter="20"></mat-spinner>
-                  Aguardando Motor Atuarial...
-                </div>
-              }
-
               <button
                 mat-stroked-button
                 color="primary"

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { throwError } from 'rxjs';
 
+import { NotificationService } from '../../../core/services/notification.service';
 import { VehicleService } from '../../../core/services/vehicle.service';
 import { QuoteVehicleDialogComponent } from './quote-vehicle-dialog.component';
 
@@ -10,8 +11,13 @@ describe('QuoteVehicleDialogComponent', () => {
   let component: QuoteVehicleDialogComponent;
   let fixture: ComponentFixture<QuoteVehicleDialogComponent>;
   let vehicleService: jasmine.SpyObj<VehicleService>;
+  let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
+    notifications = jasmine.createSpyObj('NotificationService', [
+      'success',
+      'error',
+    ]);
     vehicleService = jasmine.createSpyObj('VehicleService', [
       'searchModels',
       'getAvailableYears',
@@ -19,6 +25,7 @@ describe('QuoteVehicleDialogComponent', () => {
     await TestBed.configureTestingModule({
       imports: [QuoteVehicleDialogComponent],
       providers: [
+        { provide: NotificationService, useValue: notifications },
         { provide: VehicleService, useValue: vehicleService },
         {
           provide: MatDialogRef,
@@ -43,7 +50,6 @@ describe('QuoteVehicleDialogComponent', () => {
   });
 
   it('should show when the years cannot be loaded', () => {
-    spyOn(window, 'alert');
     spyOn(console, 'error');
     vehicleService.getAvailableYears.and.returnValue(
       throwError(
@@ -58,7 +64,7 @@ describe('QuoteVehicleDialogComponent', () => {
       yearId: '',
     });
 
-    expect(window.alert).toHaveBeenCalledOnceWith(
+    expect(notifications.error).toHaveBeenCalledOnceWith(
       jasmine.stringContaining('Tabela FIPE'),
     );
     expect(component.isLoadingYears).toBeFalse();
@@ -96,5 +102,21 @@ describe('QuoteVehicleDialogComponent', () => {
     component.form.get('coverages')?.patchValue({ rcfDmo: true });
 
     expect(component.form.get('coverages')?.hasError('incompleteRcf')).toBeTrue();
+  });
+
+  it('should forget the model when its text changes', () => {
+    component.form.get('vehicleBase')?.patchValue({
+      fipeCode: '001004-9',
+      modelName: 'Modelo',
+      yearId: '2019-5',
+    });
+
+    component.modelSearchControl.setValue('Outro');
+
+    expect(component.form.get('vehicleBase')?.value).toEqual({
+      fipeCode: '',
+      modelName: '',
+      yearId: '',
+    });
   });
 });

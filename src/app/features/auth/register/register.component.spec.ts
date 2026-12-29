@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { throwError } from 'rxjs';
 
+import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { RegisterComponent } from './register.component';
 
@@ -10,12 +11,18 @@ describe('RegisterComponent', () => {
   let component: RegisterComponent;
   let fixture: ComponentFixture<RegisterComponent>;
   let authService: jasmine.SpyObj<AuthService>;
+  let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
+    notifications = jasmine.createSpyObj('NotificationService', [
+      'success',
+      'error',
+    ]);
     authService = jasmine.createSpyObj('AuthService', ['register']);
     await TestBed.configureTestingModule({
       imports: [RegisterComponent],
       providers: [
+        { provide: NotificationService, useValue: notifications },
         provideRouter([]),
         { provide: AuthService, useValue: authService },
       ],
@@ -31,7 +38,6 @@ describe('RegisterComponent', () => {
   });
 
   it('should show why the registration was refused', () => {
-    spyOn(window, 'alert');
     spyOn(console, 'error');
     authService.register.and.returnValue(
       throwError(
@@ -54,7 +60,7 @@ describe('RegisterComponent', () => {
 
     component.onSubmit();
 
-    expect(window.alert).toHaveBeenCalledOnceWith(
+    expect(notifications.error).toHaveBeenCalledOnceWith(
       'Este e-mail já está cadastrado.',
     );
   });

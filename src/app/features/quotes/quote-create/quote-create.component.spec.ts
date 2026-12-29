@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
+import { NotificationService } from '../../../core/services/notification.service';
 import { QuoteService } from '../../../core/services/quote.service';
 import { QuoteCreateComponent } from './quote-create.component';
 
@@ -10,8 +11,13 @@ describe('QuoteCreateComponent', () => {
   let component: QuoteCreateComponent;
   let fixture: ComponentFixture<QuoteCreateComponent>;
   let quoteService: jasmine.SpyObj<QuoteService>;
+  let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
+    notifications = jasmine.createSpyObj('NotificationService', [
+      'success',
+      'error',
+    ]);
     quoteService = jasmine.createSpyObj('QuoteService', [
       'createQuote',
       'calculateQuote',
@@ -19,6 +25,7 @@ describe('QuoteCreateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [QuoteCreateComponent],
       providers: [
+        { provide: NotificationService, useValue: notifications },
         provideRouter([]),
         { provide: QuoteService, useValue: quoteService },
       ],
@@ -34,7 +41,6 @@ describe('QuoteCreateComponent', () => {
   });
 
   it('should open the saved draft when the calculation is refused', () => {
-    spyOn(window, 'alert');
     spyOn(console, 'error');
     const navigate = spyOn(TestBed.inject(Router), 'navigate');
     quoteService.createQuote.and.returnValue(of({ id: 7 }));
@@ -52,7 +58,7 @@ describe('QuoteCreateComponent', () => {
 
     component.onSubmit(true);
 
-    expect(window.alert).toHaveBeenCalledOnceWith(
+    expect(notifications.error).toHaveBeenCalledOnceWith(
       jasmine.stringMatching(/Rascunho salvo.*Tabela FIPE/),
     );
     expect(navigate).toHaveBeenCalledOnceWith(['/quotes/edit', 7]);

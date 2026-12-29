@@ -3,14 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
+import { NotificationService } from '../../../core/services/notification.service';
 import { QuoteService } from '../../../core/services/quote.service';
 import { DashboardComponent } from './dashboard.component';
 
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let quoteService: jasmine.SpyObj<QuoteService>;
+  let notifications: jasmine.SpyObj<NotificationService>;
 
   beforeEach(async () => {
+    notifications = jasmine.createSpyObj('NotificationService', [
+      'success',
+      'error',
+    ]);
     quoteService = jasmine.createSpyObj('QuoteService', [
       'getQuotes',
       'getKpis',
@@ -21,6 +27,7 @@ describe('DashboardComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
       providers: [
+        { provide: NotificationService, useValue: notifications },
         provideRouter([]),
         { provide: QuoteService, useValue: quoteService },
       ],
@@ -51,7 +58,6 @@ describe('DashboardComponent', () => {
   });
 
   it('should show when the quotes cannot be loaded', () => {
-    spyOn(window, 'alert');
     spyOn(console, 'error');
     quoteService.getQuotes.and.returnValue(
       throwError(() => new HttpErrorResponse({ status: 500 })),
@@ -59,7 +65,7 @@ describe('DashboardComponent', () => {
 
     fixture.detectChanges();
 
-    expect(window.alert).toHaveBeenCalledOnceWith(
+    expect(notifications.error).toHaveBeenCalledOnceWith(
       'Não foi possível carregar as cotações.',
     );
     expect(fixture.componentInstance.isLoading).toBeFalse();

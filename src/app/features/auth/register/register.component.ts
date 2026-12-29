@@ -8,6 +8,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { NotificationService } from '../../../core/services/notification.service';
 import { cnpjFormatValidator } from '../../../core/utils/cnpj.validator';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
@@ -22,6 +23,7 @@ import { showFormErrors } from '../../../core/utils/form-errors';
 export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private router = inject(Router);
 
@@ -80,12 +82,12 @@ export class RegisterComponent {
 
       this.authService.register(payload).subscribe({
         next: () => {
-          alert('Conta criada com sucesso! Faça o login.');
+          this.notifications.success('Conta criada com sucesso! Faça o login.');
           this.router.navigate(['/login']);
         },
         error: (err) => {
           console.error('🚨 Erro ao registrar:', err);
-          alert(
+          this.notifications.error(
             getApiErrorMessage(
               err,
               'Não foi possível criar a conta agora. Tente novamente em instantes.',
