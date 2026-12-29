@@ -1,5 +1,7 @@
 # 🚗 FleetRisk Web Interface
 
+[![CI](https://github.com/RuanPablo2/fleet-risk-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RuanPablo2/fleet-risk-web/actions/workflows/ci.yml)
+
 ![Angular](https://img.shields.io/badge/Angular-19-DD0031?style=for-the-badge&logo=angular)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-007ACC?style=for-the-badge&logo=typescript)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css)
@@ -35,7 +37,7 @@ O **FleetRisk Web** é o frontend principal do ecossistema de subscrição de se
 ### 🔒 Autenticação e Multi-Tenancy (Isolamento)
 
 - **Sessão Segura:** Autenticação baseada em JWT com injeção automática em cabeçalhos via `HttpInterceptor`.
-- **Tenant Isolation:** A interface garante que o corretor visualize e manipule apenas os dados atrelados ao seu próprio CNPJ, validado pelo Gateway.
+- **Tenant Isolation:** A interface garante que o corretor visualize e manipule apenas os dados atrelados à sua própria conta, identificada pelo e-mail do JWT validado no Gateway.
 - **Proteção de Rotas:** Utilização de `AuthGuard` acoplado ao Angular Router para blindar áreas internas do sistema.
 
 ### 📊 Painel de Controle (Dashboard)
@@ -94,7 +96,7 @@ Com as dependências instaladas (`npm install`) e o Google Chrome:
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
 
-Os testes não precisam do back-end no ar.
+Os testes não precisam do back-end no ar e rodam no GitHub Actions a cada push na `main` e em pull requests.
 
 ---
 
@@ -149,7 +151,7 @@ Siga os passos abaixo para rodar o frontend em sua máquina local.
 1.  **Clone o repositório:**
 
 ```
- git clone [https://github.com/RuanPablo2/fleet-risk-web.git](https://github.com/RuanPablo2/fleet-risk-web.git)
+ git clone https://github.com/RuanPablo2/fleet-risk-web.git
  cd fleet-risk-web
 ```
 
