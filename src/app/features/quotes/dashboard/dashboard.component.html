@@ -114,7 +114,7 @@
 
         <ng-container matColumnDef="totalPremium">
           <th mat-header-cell *matHeaderCellDef>Prêmio Total</th>
-          <td mat-cell *matCellDef="let q" class="font-semibold text-gray-800">
+          <td data-label="Prêmio total" mat-cell *matCellDef="let q" class="font-semibold text-gray-800">
             @if (q.totalPremium) {
               {{ q.totalPremium | currency: "BRL" : "symbol" }}
             } @else {

@@ -1,0 +1,87 @@
+@mixin fleet-cards {
+  .vehicles-table-container {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 640px) {
+    .fleet-table {
+      display: block;
+      min-width: 0;
+
+      ::ng-deep thead {
+        display: none;
+      }
+
+      ::ng-deep tbody {
+        display: block;
+      }
+
+      tr.mat-mdc-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "plate actions"
+          "model model"
+          "fipe year"
+          "coverages premium";
+        gap: 8px 16px;
+        height: auto;
+        padding: 12px 16px;
+      }
+
+      tr.mat-mdc-row + tr.mat-mdc-row {
+        border-top: 1px solid #e5e7eb;
+      }
+
+      td.mat-mdc-cell {
+        display: block;
+        min-width: 0;
+        max-width: none;
+        padding: 0;
+        border: 0;
+        text-align: left;
+      }
+
+      td.mat-mdc-cell[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+        font-weight: 400;
+        color: #6b7280;
+      }
+
+      td.mat-column-licensePlate {
+        grid-area: plate;
+        align-self: center;
+        font-size: 16px;
+      }
+
+      td.mat-column-modelName {
+        grid-area: model;
+        white-space: normal;
+      }
+
+      td.mat-column-fipeCode {
+        grid-area: fipe;
+      }
+
+      td.mat-column-yearId {
+        grid-area: year;
+      }
+
+      td.mat-column-coverages {
+        grid-area: coverages;
+      }
+
+      td.mat-column-calculatedPremium {
+        grid-area: premium;
+      }
+
+      td.mat-column-actions {
+        grid-area: actions;
+        text-align: right;
+      }
+    }
+  }
+}

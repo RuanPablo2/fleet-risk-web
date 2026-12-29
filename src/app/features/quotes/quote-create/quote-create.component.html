@@ -45,7 +45,7 @@
   </div>
 
   <div class="form-card">
-    <div class="card-header flex justify-between items-center">
+    <div class="card-header card-header--actions">
       <h2 class="card-title">Composição da Frota</h2>
       <button
         mat-flat-button
@@ -81,21 +81,21 @@
 
           <ng-container matColumnDef="fipeCode">
             <th mat-header-cell *matHeaderCellDef>FIPE</th>
-            <td mat-cell *matCellDef="let v" class="text-gray-600">
+            <td data-label="FIPE" mat-cell *matCellDef="let v" class="text-gray-600">
               {{ v.fipeCode }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="yearId">
             <th mat-header-cell *matHeaderCellDef>Ano</th>
-            <td mat-cell *matCellDef="let v" class="text-gray-600">
+            <td data-label="Ano" mat-cell *matCellDef="let v" class="text-gray-600">
               {{ v.yearId }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="coverages">
             <th mat-header-cell *matHeaderCellDef>Coberturas</th>
-            <td mat-cell *matCellDef="let v" class="text-gray-600">
+            <td data-label="Coberturas" mat-cell *matCellDef="let v" class="text-gray-600">
               <span
                 class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded"
               >

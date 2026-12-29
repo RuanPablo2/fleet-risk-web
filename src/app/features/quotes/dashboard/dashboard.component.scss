@@ -1,11 +1,15 @@
 @reference "../../../../styles.scss";
 
 .dashboard-container {
-  @apply max-w-5xl mx-auto flex flex-col gap-6 p-4;
+  @apply max-w-5xl mx-auto flex flex-col gap-6 md:p-4;
 }
 
 .dashboard-header {
-  @apply flex justify-between items-center mb-2;
+  @apply flex justify-between items-center gap-4 mb-2;
+
+  button {
+    @apply shrink-0 whitespace-nowrap;
+  }
 }
 
 .page-title {
@@ -17,7 +21,7 @@
 }
 
 .kpi-grid {
-  @apply grid grid-cols-1 md:grid-cols-3 gap-6;
+  @apply grid grid-cols-1 lg:grid-cols-3 gap-6;
 }
 
 .kpi-card {
@@ -91,6 +95,7 @@
 
 .table-container {
   @apply w-full overflow-x-auto relative;
+  container-type: inline-size;
 }
 
 .dashboard-table {
@@ -102,6 +107,79 @@
 
   td.mat-cell {
     @apply border-b border-gray-100 px-6 py-4 text-sm;
+  }
+}
+
+@container (max-width: 640px) {
+  .dashboard-table {
+    display: block;
+
+    ::ng-deep thead {
+      display: none;
+    }
+
+    ::ng-deep tbody {
+      display: block;
+    }
+
+    tr.mat-mdc-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "id status"
+        "name name"
+        "cnpj cnpj"
+        "premium actions";
+      gap: 4px 16px;
+      height: auto;
+      padding: 16px;
+    }
+
+    tr.mat-mdc-row + tr.mat-mdc-row {
+      border-top: 1px solid #e5e7eb;
+    }
+
+    td.mat-mdc-cell {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    td.mat-mdc-cell[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #6b7280;
+    }
+
+    td.mat-column-id {
+      grid-area: id;
+    }
+
+    td.mat-column-status {
+      grid-area: status;
+    }
+
+    td.mat-column-customerName {
+      grid-area: name;
+      font-size: 16px;
+    }
+
+    td.mat-column-customerCnpj {
+      grid-area: cnpj;
+    }
+
+    td.mat-column-totalPremium {
+      grid-area: premium;
+    }
+
+    td.mat-column-actions {
+      grid-area: actions;
+      align-self: end;
+    }
   }
 }
 
@@ -146,7 +224,7 @@
 }
 
 .filter-grid {
-  @apply flex flex-col md:flex-row gap-4 items-end;
+  @apply flex flex-col md:flex-row gap-4 md:items-end;
 }
 
 .filter-group {
