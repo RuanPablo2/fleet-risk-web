@@ -6,7 +6,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatStepperModule } from '@angular/material/stepper';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
@@ -34,7 +33,6 @@ import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehic
     ReactiveFormsModule,
     FieldErrorComponent,
     RouterLink,
-    MatStepperModule,
     MatButtonModule,
     MatTooltipModule,
     ModelYearPipe,
