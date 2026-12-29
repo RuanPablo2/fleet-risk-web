@@ -13,6 +13,7 @@ import {
   QuoteResponse,
   QuoteKpiResponse,
 } from '../../../core/services/quote.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-dashboard',
@@ -90,6 +91,9 @@ export class DashboardComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao carregar cotações:', err);
+          alert(
+            getApiErrorMessage(err, 'Não foi possível carregar as cotações.'),
+          );
           this.isLoading = false;
         },
       });

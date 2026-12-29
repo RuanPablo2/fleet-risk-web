@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -20,8 +20,12 @@ import {
   QuoteDetails,
 } from '../../../core/services/quote.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
+
+const POLLING_INTERVAL_MS = 3000;
+const MAX_POLLING_ATTEMPTS = 20;
 
 @Component({
   selector: 'app-quote-edit',
@@ -40,7 +44,7 @@ import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehic
   templateUrl: './quote-edit.component.html',
   styleUrl: './quote-edit.component.scss',
 })
-export class QuoteEditComponent implements OnInit {
+export class QuoteEditComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
   private router = inject(Router);
@@ -58,6 +62,7 @@ export class QuoteEditComponent implements OnInit {
   isActionProcessing = false;
   isApproved = false;
   quoteDetails?: QuoteDetails;
+  private pollInterval?: ReturnType<typeof setInterval>;
 
   customerForm: FormGroup = this.fb.group({
     customerName: ['', [Validators.required, Validators.minLength(3)]],
@@ -103,6 +108,10 @@ export class QuoteEditComponent implements OnInit {
     });
   }
 
+  ngOnDestroy() {
+    clearInterval(this.pollInterval);
+  }
+
   loadQuoteData() {
     this.quoteService.getQuoteById(this.quoteId).subscribe({
       next: (quote: QuoteDetails) => {
@@ -130,7 +139,12 @@ export class QuoteEditComponent implements OnInit {
       },
       error: (err) => {
         console.error('Erro ao carregar cotação:', err);
-        alert('Cotação não encontrada ou sem permissão.');
+        alert(
+          getApiErrorMessage(
+            err,
+            'Não foi possível carregar a cotação.',
+          ),
+        );
         this.router.navigate(['/quotes']);
       },
     });
@@ -226,7 +240,10 @@ export class QuoteEditComponent implements OnInit {
       },
       error: (err) => {
         console.error('Erro ao gerar mensagem com a IA:', err);
-        this.salesPitch = 'Erro ao processar a mensagem via servidor. Tente novamente.';
+        this.salesPitch = getApiErrorMessage(
+          err,
+          'Não foi possível gerar a mensagem. Tente novamente.',
+        );
         this.isGeneratingPitch = false;
       }
     });
@@ -251,6 +268,12 @@ export class QuoteEditComponent implements OnInit {
           },
           error: (err) => {
             console.error('Erro ao calcular:', err);
+            alert(
+              getApiErrorMessage(
+                err,
+                'Não foi possível calcular a cotação. Tente novamente em instantes.',
+              ),
+            );
             this.isSubmitting = false;
             this.isCalculating = false;
           },
@@ -260,6 +283,12 @@ export class QuoteEditComponent implements OnInit {
           next: () => this.router.navigate(['/quotes']),
           error: (err) => {
             console.error('Erro ao atualizar:', err);
+            alert(
+              getApiErrorMessage(
+                err,
+                'Não foi possível salvar as alterações.',
+              ),
+            );
             this.isSubmitting = false;
           },
         });
@@ -280,7 +309,12 @@ export class QuoteEditComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao aprovar cotação', err);
-          alert('Erro ao aprovar cotação.');
+          alert(
+            getApiErrorMessage(
+              err,
+              'Não foi possível aprovar a cotação.',
+            ),
+          );
           this.isActionProcessing = false;
         },
       });
@@ -296,8 +330,13 @@ export class QuoteEditComponent implements OnInit {
         );
         this.isActionProcessing = false;
       },
-      error: () => {
-        alert('Erro ao solicitar reenvio do documento.');
+      error: (err) => {
+        alert(
+          getApiErrorMessage(
+            err,
+            'Não foi possível solicitar o reenvio da proposta.',
+          ),
+        );
         this.isActionProcessing = false;
       },
     });
@@ -317,19 +356,37 @@ export class QuoteEditComponent implements OnInit {
         window.URL.revokeObjectURL(url);
         this.isActionProcessing = false;
       },
-      error: () => {
-        alert('O PDF ainda está sendo gerado pelo motor ou ocorreu um erro.');
+      error: (err) => {
+        alert(
+          err.status === 404
+            ? 'O PDF ainda não está disponível. Aguarde alguns instantes ou solicite o reenvio da proposta.'
+            : getApiErrorMessage(err, 'Não foi possível baixar a proposta.'),
+        );
         this.isActionProcessing = false;
       },
     });
   }
 
   startPollingFallback() {
-    const pollInterval = setInterval(() => {
+    clearInterval(this.pollInterval);
+    let attempts = 0;
+
+    this.pollInterval = setInterval(() => {
       if (!this.isCalculating) {
-        clearInterval(pollInterval);
+        clearInterval(this.pollInterval);
         return;
       }
+
+      if (attempts >= MAX_POLLING_ATTEMPTS) {
+        clearInterval(this.pollInterval);
+        this.isCalculating = false;
+        this.isSubmitting = false;
+        alert(
+          'O cálculo está demorando mais que o esperado. Tente calcular novamente em instantes.',
+        );
+        return;
+      }
+      attempts++;
 
       this.quoteService.getQuoteById(this.quoteId).subscribe({
         next: (quote) => {
@@ -338,10 +395,10 @@ export class QuoteEditComponent implements OnInit {
             this.isCalculating = false;
             this.isSubmitting = false;
             this.loadQuoteData();
-            clearInterval(pollInterval);
+            clearInterval(this.pollInterval);
           }
         },
       });
-    }, 3000);
+    }, POLLING_INTERVAL_MS);
   }
 }

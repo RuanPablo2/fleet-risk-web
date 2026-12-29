@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
@@ -33,7 +34,12 @@ export class LoginComponent {
         },
         error: (err) => {
           console.error('🚨 Erro no login:', err);
-          alert('Credenciais inválidas. Tente novamente.');
+          alert(
+            getApiErrorMessage(
+              err,
+              'Não foi possível entrar agora. Tente novamente em instantes.',
+            ),
+          );
         },
       });
     }

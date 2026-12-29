@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-register',
@@ -78,7 +79,12 @@ export class RegisterComponent {
         },
         error: (err) => {
           console.error('🚨 Erro ao registrar:', err);
-          alert('Erro ao criar conta. Verifique os dados.');
+          alert(
+            getApiErrorMessage(
+              err,
+              'Não foi possível criar a conta agora. Tente novamente em instantes.',
+            ),
+          );
         },
       });
     }

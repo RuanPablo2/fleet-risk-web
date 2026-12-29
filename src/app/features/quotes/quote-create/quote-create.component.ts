@@ -17,6 +17,7 @@ import {
   CreateQuoteRequest,
   VehicleQuote,
 } from '../../../core/services/quote.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
 
@@ -143,7 +144,9 @@ export class QuoteCreateComponent implements OnInit {
               },
               error: (err) => {
                 console.error('Erro ao acionar cálculo:', err);
-                alert('Rascunho salvo, mas erro ao calcular.');
+                alert(
+                  `Rascunho salvo, mas o cálculo não foi feito. ${getApiErrorMessage(err, 'Tente calcular novamente em instantes.')}`,
+                );
                 this.router.navigate(['/quotes/edit', response.id]);
               },
             });
@@ -153,7 +156,9 @@ export class QuoteCreateComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao criar cotação:', err);
-          alert('Erro ao salvar. Verifique a conexão.');
+          alert(
+            getApiErrorMessage(err, 'Não foi possível salvar a cotação.'),
+          );
           this.isSubmitting = false;
         },
       });

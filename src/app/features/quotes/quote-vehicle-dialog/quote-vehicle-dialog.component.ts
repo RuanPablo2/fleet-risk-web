@@ -35,6 +35,7 @@ import {
   VehicleCoverageRequest,
   VehicleQuote,
 } from '../../../core/services/quote.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 
 export interface QuoteVehicleDialogData {
   vehicle?: VehicleQuote;
@@ -172,6 +173,12 @@ export class QuoteVehicleDialogComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching FIPE years:', err);
+        alert(
+          getApiErrorMessage(
+            err,
+            'Não foi possível carregar os anos deste modelo.',
+          ),
+        );
         this.isLoadingYears = false;
       },
     });
