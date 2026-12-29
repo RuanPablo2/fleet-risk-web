@@ -28,7 +28,7 @@ O **FleetRisk Web** é o frontend principal do ecossistema de subscrição de se
 
 - **UX Educativa:** Banners contextuais integrados na interface (como a dica de uso do Temp-Mail) que guiam o avaliador a testar as integrações assíncronas do backend (envio de e-mails via RabbitMQ) diretamente pela UI.
 
-- **Mobile-First & Layout Adaptativo:** Utilização do `BreakpointObserver` do Angular CDK para transformar dinamicamente a barra de navegação em uma gaveta flutuante (`drawer`) em dispositivos móveis. Tabelas densas de dados atuariais foram otimizadas com rolagem horizontal contida, garantindo que o painel da corretora seja 100% responsivo em qualquer formato de tela.
+- **Mobile-First & Layout Adaptativo:** No celular, a tabela de cotações vira uma lista e o resumo com o prêmio sobe para o topo da cotação já calculada, sem rolagem horizontal da página.
 
 - **Conexão Real-Time Resiliente:** Integração do cliente STOMP com SockJS para garantir que a conexão WebSocket "cave um túnel" HTTP seguro por debaixo de proxies reversos e API Gateways da nuvem, garantindo atualizações de prêmio na tela sem falhas de CORS.
 
@@ -42,7 +42,7 @@ O **FleetRisk Web** é o frontend principal do ecossistema de subscrição de se
 
 ### 📊 Painel de Controle (Dashboard)
 
-- **Visão Gerencial (KPIs):** Indicadores em tempo real do funil de vendas (Pendentes, Calculados e Aprovados).
+- **Visão Gerencial (KPIs):** Abas com o total de cotações pendentes, calculadas e aprovadas, que também filtram a lista.
 - **Busca Otimizada:** Tabela de cotações com pesquisa reativa (Nome/CNPJ e Status). Utiliza `debounceTime` e `distinctUntilChanged` do RxJS para poupar recursos do servidor e realizar buscas apenas quando o usuário pausa a digitação.
 
 ### ⚙️ Motor Atuarial em Tempo Real (WebSockets)
@@ -62,7 +62,7 @@ O **FleetRisk Web** é o frontend principal do ecossistema de subscrição de se
 
 - **Framework:** [Angular 19](https://angular.dev/) (Utilizando Standalone Components, Control Flow `@if/@for` e Signals).
 - **Gestão de Estado:** Signals e RxJS para fluxos de dados assíncronos.
-- **Estilização:** SCSS modular combinado com utilitários **Tailwind CSS** (`@apply`) para design responsivo e componentes do **Angular Material** (Tabelas, Inputs, Spinners).
+- **Estilização:** SCSS modular combinado com utilitários **Tailwind CSS** para design responsivo e componentes do **Angular Material** (diálogos, autocomplete, paginação).
 - **Mensageria Real-Time:** `@stomp/stompjs` para comunicação WebSocket.
 
 ---
