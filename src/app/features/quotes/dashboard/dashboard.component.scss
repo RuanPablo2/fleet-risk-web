@@ -101,16 +101,47 @@ td {
   white-space: nowrap;
 }
 
-.quote-action {
-  padding-right: 0;
+th:first-child,
+td:first-child {
+  padding-left: 16px;
+}
 
-  .text-link {
-    display: inline-block;
+th:last-child,
+td:last-child {
+  padding-right: 16px;
+}
+
+tbody tr {
+  position: relative;
+
+  &:hover {
+    background: var(--panel);
+  }
+
+  &:hover a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 
-tbody tr:hover {
-  background: var(--panel);
+.quote-name a {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--navy);
+    outline-offset: -2px;
+  }
 }
 
 .id-prefix {
@@ -167,19 +198,21 @@ mat-paginator {
   }
 
   tr {
-    position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "name status"
       "cnpj premium"
-      "id action";
+      "id id";
     gap: 2px 14px;
-    padding: 14px 0 8px;
+    margin: 0 -18px;
+    padding: 14px 18px;
     border-bottom: 1px solid var(--line);
   }
 
-  td {
+  td,
+  td:first-child,
+  td:last-child {
     padding: 0;
     border: 0;
   }
@@ -204,16 +237,6 @@ mat-paginator {
   .quote-id {
     grid-area: id;
     align-self: center;
-  }
-
-  .quote-action {
-    grid-area: action;
-  }
-
-  .quote-action .text-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
   }
 
   .id-prefix {

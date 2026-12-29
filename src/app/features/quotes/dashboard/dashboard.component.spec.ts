@@ -54,7 +54,9 @@ describe('DashboardComponent', () => {
 
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Transporte BR');
+    const link = fixture.nativeElement.querySelector('.quote-name a');
+    expect(link.textContent).toContain('Transporte BR');
+    expect(link.getAttribute('href')).toBe('/quotes/edit/1');
   });
 
   it('should show when the quotes cannot be loaded', () => {

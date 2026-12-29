@@ -35,14 +35,19 @@
         <th scope="col">CNPJ</th>
         <th scope="col">Situação</th>
         <th scope="col" class="number">Prêmio total</th>
-        <th scope="col"><span class="sr-only">Ações</span></th>
       </tr>
     </thead>
     <tbody>
       @for (quote of quotes; track quote.id) {
         <tr>
           <td class="quote-id"><span class="id-prefix">Nº </span>{{ quote.id }}</td>
-          <td class="quote-name">{{ quote.customerName }}</td>
+          <td class="quote-name">
+            <a
+              [routerLink]="['/quotes/edit', quote.id]"
+              [attr.aria-label]="quote.customerName + ', cotação ' + quote.id"
+              >{{ quote.customerName }}</a
+            >
+          </td>
           <td class="quote-cnpj">{{ quote.customerCnpj }}</td>
           <td class="quote-status">
             <span class="status" [ngClass]="getStatusClass(quote.status)">{{
@@ -55,14 +60,6 @@
                 ? (quote.totalPremium | currency: "BRL" : "symbol")
                 : "—"
             }}
-          </td>
-          <td class="quote-action number">
-            <a
-              class="text-link"
-              [routerLink]="['/quotes/edit', quote.id]"
-              [attr.aria-label]="'Abrir cotação ' + quote.id"
-              >Abrir</a
-            >
           </td>
         </tr>
       }
