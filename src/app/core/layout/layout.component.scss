@@ -3,7 +3,7 @@
   align-items: center;
   gap: 24px;
   height: 60px;
-  padding: 0 48px;
+  padding: 0 max(48px, calc(50% - 592px));
   background: var(--navy);
   color: #ffffff;
 }
