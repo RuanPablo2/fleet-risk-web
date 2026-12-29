@@ -102,11 +102,17 @@ Os testes não precisam do back-end no ar e rodam no GitHub Actions a cada push 
 
 ## 📸 Demonstração
 
-Esta seção apresenta a interface visual do FleetRisk.
+Esta seção apresenta a interface visual do FleetRisk, com dados fictícios.
 
 <div align="center">
   <h3>Interface do Sistema</h3>
   <p align="center">
+    <b>Tela de entrada</b><br>
+    <img src="./public/screenshots/login.png" alt="Tela de entrada com o acesso à conta de demonstração" width="900px">
+  </p>
+  <br>
+  <p align="center">
+    <b>Dashboard</b><br>
     <img src="./public/screenshots/dashboard.png" alt="Dashboard" width="900px">
   </p>
   <br>
@@ -122,7 +128,12 @@ Esta seção apresenta a interface visual do FleetRisk.
       </td>
     </tr>
   </table>
-<br>
+  <br>
+  <p align="center">
+    <b>No celular</b><br>
+    <img src="./public/screenshots/mobile.png" alt="Tela de entrada, lista de cotações e frota no celular" width="900px">
+  </p>
+  <br>
   <h3>Proposta em PDF e notificação</h3>
   <p align="center">
     <b>Proposta em PDF</b><br>
