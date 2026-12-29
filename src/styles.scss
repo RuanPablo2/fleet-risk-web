@@ -4,6 +4,10 @@ html,
 body {
   height: 100%;
 }
+html {
+  --mat-table-row-item-outline-color: #e5e7eb;
+}
+
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
