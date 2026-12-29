@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -18,6 +18,9 @@ import {
   VehicleQuote,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
+import { showFormErrors } from '../../../core/utils/form-errors';
+import { cnpjValidator } from '../../../core/utils/cnpj.validator';
 
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
 
@@ -26,6 +29,7 @@ import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehic
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    FieldErrorComponent,
     RouterLink,
     MatStepperModule,
     MatButtonModule,
@@ -41,12 +45,13 @@ export class QuoteCreateComponent implements OnInit {
   private quoteService = inject(QuoteService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   customerForm: FormGroup = this.fb.group({
     customerName: ['', [Validators.required, Validators.minLength(3)]],
     customerCnpj: [
       '',
-      [Validators.required, Validators.minLength(18), Validators.maxLength(18)],
+      [Validators.required, cnpjValidator],
     ],
   });
 
@@ -62,6 +67,7 @@ export class QuoteCreateComponent implements OnInit {
   ];
 
   isSubmitting = false;
+  submitted = false;
 
   ngOnInit() {}
 
@@ -123,6 +129,10 @@ export class QuoteCreateComponent implements OnInit {
   }
 
   onSubmit(shouldCalculate: boolean) {
+    this.submitted = true;
+    if (this.customerForm.invalid) {
+      showFormErrors(this.customerForm, this.host.nativeElement);
+    }
     if (this.customerForm.valid && this.vehicles.length > 0) {
       this.isSubmitting = true;
 

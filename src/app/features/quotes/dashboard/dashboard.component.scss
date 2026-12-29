@@ -204,7 +204,7 @@
 }
 
 .empty-state {
-  @apply text-center py-12 text-gray-400 flex flex-col items-center justify-center gap-2 bg-gray-50/50;
+  @apply text-center py-12 text-gray-500 flex flex-col items-center justify-center gap-3 bg-gray-50/50;
 
   .empty-icon {
     @apply text-4xl h-10 w-10 text-gray-300;

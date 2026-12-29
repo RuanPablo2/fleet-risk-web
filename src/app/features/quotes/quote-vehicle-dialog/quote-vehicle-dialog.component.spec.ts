@@ -63,4 +63,38 @@ describe('QuoteVehicleDialogComponent', () => {
     );
     expect(component.isLoadingYears).toBeFalse();
   });
+
+  it('should explain what is missing', () => {
+    component.onSubmit();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Escolha um modelo da lista.');
+    expect(text).toContain('Escolha o ano.');
+    expect(text).toContain('Selecione pelo menos uma cobertura.');
+    expect(text).toContain('Digite a placa.');
+    expect(component.dialogRef.close).not.toHaveBeenCalled();
+  });
+
+  it('should ignore the value of a coverage that is not selected', () => {
+    component.form.get('vehicleBase')?.patchValue({
+      fipeCode: '001004-9',
+      yearId: '2019-5',
+    });
+    component.platesArray.at(0).setValue('ABC-1234');
+    component.form.get('coverages')?.patchValue({ casco: true, rcfDm: true });
+    component.form.get('coverages.cascoPercentage')?.setValue(10);
+    expect(component.form.valid).toBeFalse();
+
+    component.form.get('coverages.casco')?.setValue(false);
+    component.onSubmit();
+
+    expect(component.dialogRef.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('should require the other liabilities with moral damages', () => {
+    component.form.get('coverages')?.patchValue({ rcfDmo: true });
+
+    expect(component.form.get('coverages')?.hasError('incompleteRcf')).toBeTrue();
+  });
 });

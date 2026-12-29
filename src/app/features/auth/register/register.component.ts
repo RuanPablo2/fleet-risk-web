@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -8,17 +8,21 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { cnpjFormatValidator } from '../../../core/utils/cnpj.validator';
+import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
+import { showFormErrors } from '../../../core/utils/form-errors';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private router = inject(Router);
 
   registerForm: FormGroup = this.fb.group({
@@ -27,7 +31,7 @@ export class RegisterComponent {
       '',
       [
         Validators.required,
-        Validators.pattern(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/),
+        cnpjFormatValidator,
       ],
     ],
     email: ['', [Validators.required, Validators.email]],
@@ -62,7 +66,9 @@ export class RegisterComponent {
   }
 
   onSubmit() {
-    if (this.registerForm.valid) {
+    if (this.registerForm.invalid) {
+      showFormErrors(this.registerForm, this.host.nativeElement);
+    } else {
       const formValue = this.registerForm.value;
 
       const payload = {

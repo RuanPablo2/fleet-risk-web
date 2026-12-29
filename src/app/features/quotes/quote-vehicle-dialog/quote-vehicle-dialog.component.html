@@ -21,6 +21,8 @@
             class="form-input"
             placeholder="Ex: Doblo adv 1.4"
             [matAutocomplete]="auto"
+            [class.field-invalid]="form.get('vehicleBase.fipeCode')?.invalid"
+            (blur)="form.get('vehicleBase.fipeCode')?.markAsTouched()"
           />
           <mat-autocomplete
             #auto="matAutocomplete"
@@ -36,6 +38,7 @@
               >
             }
           </mat-autocomplete>
+          <app-field-error [control]="form.get('vehicleBase.fipeCode')" [messages]="{ required: 'Escolha um modelo da lista.' }" />
         </div>
 
         <div class="form-group">
@@ -52,6 +55,7 @@
               <option [value]="year.code">{{ year.name }}</option>
             }
           </select>
+          <app-field-error [control]="form.get('vehicleBase.yearId')" [messages]="{ required: 'Escolha o ano.' }" />
         </div>
       </div>
     </div>
@@ -60,7 +64,11 @@
       <h3 class="section-title">
         <mat-icon>shield</mat-icon> 2. Coberturas do Lote
       </h3>
-      <div class="coverages-grid">
+      <div
+        class="coverages-grid"
+        tabindex="-1"
+        [class.field-invalid]="form.get('coverages')?.errors"
+      >
         <div class="coverage-item">
           <mat-checkbox formControlName="casco" color="primary"
             >Casco (Compreensiva)</mat-checkbox
@@ -74,6 +82,7 @@
                 class="form-input small-input"
               />
             </div>
+            <app-field-error class="coverage-error" [control]="form.get('coverages.cascoPercentage')" [messages]="coverageValueMessages.cascoPercentage" />
           }
         </div>
 
@@ -90,6 +99,7 @@
                 class="form-input small-input"
               />
             </div>
+            <app-field-error class="coverage-error" [control]="form.get('coverages.rcfDmValue')" [messages]="coverageValueMessages.rcfDmValue" />
           }
         </div>
 
@@ -106,6 +116,7 @@
                 class="form-input small-input"
               />
             </div>
+            <app-field-error class="coverage-error" [control]="form.get('coverages.rcfDcValue')" [messages]="coverageValueMessages.rcfDcValue" />
           }
         </div>
 
@@ -122,6 +133,7 @@
                 class="form-input small-input"
               />
             </div>
+            <app-field-error class="coverage-error" [control]="form.get('coverages.rcfDmoValue')" [messages]="coverageValueMessages.rcfDmoValue" />
           }
         </div>
 
@@ -138,9 +150,11 @@
                 class="form-input small-input"
               />
             </div>
+            <app-field-error class="coverage-error" [control]="form.get('coverages.appMorteValue')" [messages]="coverageValueMessages.appMorteValue" />
           }
         </div>
       </div>
+      <app-field-error [control]="form.get('coverages')" [messages]="coverageMessages" />
     </div>
 
     <div class="section-card">
@@ -157,6 +171,7 @@
           min="1"
           max="50"
         />
+        <app-field-error [control]="form.get('plateCount')" [messages]="{ min: 'Use de 1 a 50.', max: 'Use de 1 a 50.' }" />
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" formArrayName="plates">
@@ -171,6 +186,7 @@
               maxlength="8"
               (input)="onPlateInput($event, $index)"
             />
+            <app-field-error [control]="plateCtrl" [messages]="{ required: 'Digite a placa.', minlength: 'Placa incompleta.' }" />
           </div>
         }
       </div>
@@ -184,7 +200,6 @@
     mat-flat-button
     color="primary"
     (click)="onSubmit()"
-    [disabled]="form.invalid"
   >
     Adicionar {{ form.get("plateCount")?.value }} Veículo(s)
   </button>

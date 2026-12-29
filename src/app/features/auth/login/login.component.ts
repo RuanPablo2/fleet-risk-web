@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -8,18 +8,21 @@ import {
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
+import { showFormErrors } from '../../../core/utils/form-errors';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule],
+  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, MatIconModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -27,7 +30,9 @@ export class LoginComponent {
   });
 
   onSubmit() {
-    if (this.loginForm.valid) {
+    if (this.loginForm.invalid) {
+      showFormErrors(this.loginForm, this.host.nativeElement);
+    } else {
       this.authService.login(this.loginForm.value).subscribe({
         next: () => {
           console.log('✅ Login efetuado com sucesso!');

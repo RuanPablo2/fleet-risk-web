@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -21,6 +21,9 @@ import {
 } from '../../../core/services/quote.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
+import { showFormErrors } from '../../../core/utils/form-errors';
+import { cnpjValidator } from '../../../core/utils/cnpj.validator';
 
 import { QuoteVehicleDialogComponent } from '../quote-vehicle-dialog/quote-vehicle-dialog.component';
 
@@ -32,6 +35,7 @@ const MAX_POLLING_ATTEMPTS = 20;
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    FieldErrorComponent,
     RouterLink,
     MatStepperModule,
     MatButtonModule,
@@ -51,6 +55,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private websocketService = inject(WebsocketService);
   private dialog = inject(MatDialog);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   salesPitch: string = '';
   isGeneratingPitch = false;
@@ -58,6 +63,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   quoteId!: number;
   isLoadingData = true;
   isSubmitting = false;
+  submitted = false;
   isCalculating = false;
   isActionProcessing = false;
   isApproved = false;
@@ -68,7 +74,7 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
     customerName: ['', [Validators.required, Validators.minLength(3)]],
     customerCnpj: [
       '',
-      [Validators.required, Validators.minLength(18), Validators.maxLength(18)],
+      [Validators.required, cnpjValidator],
     ],
   });
 
@@ -250,6 +256,10 @@ export class QuoteEditComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(shouldCalculate: boolean) {
+    this.submitted = true;
+    if (this.customerForm.invalid) {
+      showFormErrors(this.customerForm, this.host.nativeElement);
+    }
     if (this.customerForm.valid && this.vehicles.length > 0) {
       this.isSubmitting = true;
       const payload: CreateQuoteRequest = {

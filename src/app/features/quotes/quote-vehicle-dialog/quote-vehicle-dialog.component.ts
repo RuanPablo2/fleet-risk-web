@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -6,6 +6,8 @@ import {
   Validators,
   FormControl,
   FormArray,
+  AbstractControl,
+  ValidationErrors,
 } from '@angular/forms';
 import {
   MatDialogRef,
@@ -36,6 +38,24 @@ import {
   VehicleQuote,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
+import { showFormErrors } from '../../../core/utils/form-errors';
+
+const COVERAGE_VALUE_FIELDS: Record<string, string> = {
+  casco: 'cascoPercentage',
+  rcfDm: 'rcfDmValue',
+  rcfDc: 'rcfDcValue',
+  rcfDmo: 'rcfDmoValue',
+  appMorte: 'appMorteValue',
+};
+
+function coveragesValidator(control: AbstractControl): ValidationErrors | null {
+  const { casco, rcfDm, rcfDc, rcfDmo, appMorte } = control.value;
+  if (!casco && !rcfDm && !rcfDc && !rcfDmo && !appMorte) {
+    return { noCoverage: true };
+  }
+  return rcfDmo && !(rcfDm && rcfDc) ? { incompleteRcf: true } : null;
+}
 
 export interface QuoteVehicleDialogData {
   vehicle?: VehicleQuote;
@@ -48,6 +68,7 @@ export interface QuoteVehicleDialogData {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FieldErrorComponent,
     MatDialogModule,
     MatButtonModule,
     MatIconModule,
@@ -61,6 +82,7 @@ export interface QuoteVehicleDialogData {
 export class QuoteVehicleDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private vehicleService = inject(VehicleService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   public dialogRef = inject(MatDialogRef<QuoteVehicleDialogComponent>);
 
   public data: QuoteVehicleDialogData =
@@ -72,6 +94,20 @@ export class QuoteVehicleDialogComponent implements OnInit {
   availableYears: VehicleYear[] = [];
   isLoadingYears = false;
 
+  coverageMessages = {
+    noCoverage: 'Selecione pelo menos uma cobertura.',
+    incompleteRcf:
+      'Para contratar danos morais, inclua também danos materiais e danos corporais.',
+  };
+
+  coverageValueMessages = {
+    cascoPercentage: { min: 'Use de 50 a 150.', max: 'Use de 50 a 150.' },
+    rcfDmValue: { min: 'O mínimo é R$ 10.000.' },
+    rcfDcValue: { min: 'O mínimo é R$ 10.000.' },
+    rcfDmoValue: { min: 'O mínimo é R$ 5.000.' },
+    appMorteValue: { min: 'O mínimo é R$ 5.000.' },
+  };
+
   form: FormGroup = this.fb.group({
     vehicleBase: this.fb.group({
       fipeCode: ['', Validators.required],
@@ -81,16 +117,16 @@ export class QuoteVehicleDialogComponent implements OnInit {
 
     coverages: this.fb.group({
       casco: [false],
-      cascoPercentage: [100, [Validators.min(50), Validators.max(150)]],
+      cascoPercentage: [100, [Validators.required, Validators.min(50), Validators.max(150)]],
       rcfDm: [false],
-      rcfDmValue: [50000, [Validators.min(10000)]],
+      rcfDmValue: [50000, [Validators.required, Validators.min(10000)]],
       rcfDc: [false],
-      rcfDcValue: [50000, [Validators.min(10000)]],
+      rcfDcValue: [50000, [Validators.required, Validators.min(10000)]],
       rcfDmo: [false],
-      rcfDmoValue: [10000, [Validators.min(5000)]],
+      rcfDmoValue: [10000, [Validators.required, Validators.min(5000)]],
       appMorte: [false],
-      appMorteValue: [10000, [Validators.min(5000)]],
-    }),
+      appMorteValue: [10000, [Validators.required, Validators.min(5000)]],
+    }, { validators: coveragesValidator }),
 
     plateCount: [
       1,
@@ -113,8 +149,20 @@ export class QuoteVehicleDialogComponent implements OnInit {
       }),
     );
 
+    Object.entries(COVERAGE_VALUE_FIELDS).forEach(([coverage, field]) => {
+      const valueControl = this.form.get(['coverages', field]);
+      valueControl?.disable();
+      this.form
+        .get(['coverages', coverage])
+        ?.valueChanges.subscribe((selected) =>
+          selected ? valueControl?.enable() : valueControl?.disable(),
+        );
+    });
+
     this.form.get('plateCount')?.valueChanges.subscribe((count) => {
-      if (!this.isEditMode) this.updatePlatesArray(count || 1);
+      if (!this.isEditMode) {
+        this.updatePlatesArray(Math.min(Math.max(count || 1, 1), 50));
+      }
     });
 
     if (this.data && this.data.vehicle) {
@@ -252,7 +300,10 @@ export class QuoteVehicleDialogComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.form.valid) {
+    if (this.form.invalid) {
+      this.modelSearchControl.markAsTouched();
+      showFormErrors(this.form, this.host.nativeElement);
+    } else {
       const formValue = this.form.getRawValue();
       const covForm = formValue.coverages;
       const coverages: VehicleCoverageRequest[] = [];
@@ -287,13 +338,6 @@ export class QuoteVehicleDialogComponent implements OnInit {
           fipePercentage: 0,
           limitAmount: covForm.appMorteValue,
         });
-
-      if (coverages.length === 0) {
-        alert(
-          'Por favor, selecione pelo menos uma cobertura para este veículo.',
-        );
-        return;
-      }
 
       const newVehicles: VehicleQuote[] = formValue.plates.map(
         (plate: string) => ({

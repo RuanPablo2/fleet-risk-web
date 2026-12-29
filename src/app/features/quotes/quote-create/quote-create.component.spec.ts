@@ -46,7 +46,7 @@ describe('QuoteCreateComponent', () => {
     );
     component.customerForm.setValue({
       customerName: 'Transporte BR',
-      customerCnpj: '11.111.111/0001-11',
+      customerCnpj: '11.111.111/0001-91',
     });
     component.vehicles = [{ licensePlate: 'ABC-1234', coverages: [] } as any];
 
@@ -56,5 +56,20 @@ describe('QuoteCreateComponent', () => {
       jasmine.stringMatching(/Rascunho salvo.*Tabela FIPE/),
     );
     expect(navigate).toHaveBeenCalledOnceWith(['/quotes/edit', 7]);
+  });
+
+  it('should ask for a valid CNPJ and at least one vehicle', () => {
+    component.customerForm.setValue({
+      customerName: 'Transporte BR',
+      customerCnpj: '11.111.111/0001-11',
+    });
+
+    component.onSubmit(false);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('CNPJ inválido. Confira os números.');
+    expect(text).toContain('Adicione pelo menos um veículo');
+    expect(quoteService.createQuote).not.toHaveBeenCalled();
   });
 });

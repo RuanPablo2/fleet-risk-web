@@ -27,6 +27,7 @@
             class="form-input"
             placeholder="Ex: Transportadora Global Logística Ltda"
           />
+            <app-field-error [control]="customerForm.get('customerName')" />
         </div>
 
         <div class="form-group">
@@ -39,6 +40,7 @@
             maxlength="18"
             (input)="onCnpjInput($event)"
           />
+            <app-field-error [control]="customerForm.get('customerCnpj')" />
         </div>
       </form>
     </div>
@@ -145,16 +147,18 @@
       </div>
 
       <div class="step-actions split-actions">
-        <div></div>
+        <p class="vehicles-error" aria-live="polite">
+          @if (submitted && vehicles.length === 0) {
+            Adicione pelo menos um veículo para continuar.
+          }
+        </p>
         <div class="flex gap-4">
           <button
             mat-stroked-button
             color="primary"
             type="button"
             (click)="onSubmit(false)"
-            [disabled]="
-              vehicles.length === 0 || isSubmitting || customerForm.invalid
-            "
+            [disabled]="isSubmitting"
           >
             {{ isSubmitting ? "Salvando..." : "Salvar Rascunho" }}
           </button>
@@ -163,9 +167,7 @@
             color="primary"
             type="button"
             (click)="onSubmit(true)"
-            [disabled]="
-              vehicles.length === 0 || isSubmitting || customerForm.invalid
-            "
+            [disabled]="isSubmitting"
           >
             <mat-icon>calculate</mat-icon> Calcular Frota
           </button>

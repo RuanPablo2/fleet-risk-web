@@ -104,6 +104,10 @@
   @apply justify-end;
 }
 
+.vehicles-error {
+  @apply m-0 self-center text-sm text-red-700;
+}
+
 .split-actions {
   @apply lg:justify-between;
 }

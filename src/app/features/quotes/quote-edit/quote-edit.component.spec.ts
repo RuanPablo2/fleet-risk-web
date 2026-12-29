@@ -21,7 +21,7 @@ describe('QuoteEditComponent', () => {
       of({
         id: 1,
         customerName: 'Transporte BR',
-        customerCnpj: '11.111.111/0001-11',
+        customerCnpj: '11.111.111/0001-91',
         status: 'PENDING',
         totalPremium: null,
         vehicles: [{ licensePlate: 'ABC-1234', coverages: [] }],

@@ -34,6 +34,7 @@
           class="form-input"
           placeholder="corretor@seguros.com"
         />
+        <app-field-error [control]="loginForm.get('email')" />
       </div>
 
       <div class="form-group">
@@ -44,9 +45,10 @@
           class="form-input"
           placeholder="••••••••"
         />
+        <app-field-error [control]="loginForm.get('password')" />
       </div>
 
-      <button type="submit" [disabled]="loginForm.invalid" class="auth-button">
+      <button type="submit" class="auth-button">
         Entrar
       </button>
     </form>

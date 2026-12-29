@@ -52,6 +52,7 @@ export class DashboardComponent implements OnInit {
   pageSize = 10;
   currentPage = 0;
   isLoading = false;
+  emptyReason: 'filters' | 'no-quotes' | null = null;
 
   filterForm: FormGroup = this.fb.group({
     term: [''],
@@ -87,6 +88,7 @@ export class DashboardComponent implements OnInit {
         next: (page) => {
           this.quotes = page.content;
           this.totalElements = page.totalElements;
+          this.emptyReason = this.getEmptyReason(page.content.length, filters);
           this.isLoading = false;
         },
         error: (err) => {
@@ -97,6 +99,14 @@ export class DashboardComponent implements OnInit {
           this.isLoading = false;
         },
       });
+  }
+
+  private getEmptyReason(
+    count: number,
+    filters: { term: string; status: string },
+  ) {
+    if (count > 0) return null;
+    return filters.term || filters.status ? 'filters' : 'no-quotes';
   }
 
   onPageChange(event: PageEvent) {

@@ -154,10 +154,21 @@
         ></tr>
       </table>
 
-      @if (quotes.length === 0 && !isLoading) {
+      @if (emptyReason && !isLoading) {
         <div class="empty-state">
-          <mat-icon class="empty-icon">description</mat-icon>
-          <p>Nenhuma cotação encontrada. Crie sua primeira frota!</p>
+          @if (emptyReason === "filters") {
+            <mat-icon class="empty-icon">search_off</mat-icon>
+            <p>Nenhuma cotação encontrada com esses filtros.</p>
+            <button mat-stroked-button type="button" (click)="clearFilters()">
+              Limpar filtros
+            </button>
+          } @else {
+            <mat-icon class="empty-icon">description</mat-icon>
+            <p>Você ainda não tem cotações.</p>
+            <button mat-stroked-button type="button" routerLink="/quotes/new">
+              Criar primeira cotação
+            </button>
+          }
         </div>
       }
     </div>

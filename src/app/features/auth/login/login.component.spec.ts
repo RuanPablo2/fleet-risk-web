@@ -60,4 +60,16 @@ describe('LoginComponent', () => {
       'E-mail ou senha incorretos.',
     );
   });
+
+  it('should only show errors after the field is left', () => {
+    const email = fixture.nativeElement.querySelector('input[type=email]');
+    email.value = 'abc';
+    email.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('e-mail válido');
+
+    email.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('e-mail válido');
+  });
 });

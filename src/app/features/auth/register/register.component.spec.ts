@@ -58,4 +58,23 @@ describe('RegisterComponent', () => {
       'Este e-mail já está cadastrado.',
     );
   });
+
+  it('should explain what is wrong in each field', () => {
+    component.registerForm.setValue({
+      name: '',
+      cnpj: '11.111',
+      email: 'abc',
+      password: '123',
+    });
+
+    fixture.nativeElement.querySelector('button[type=submit]').click();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Preencha este campo.');
+    expect(text).toContain('Digite os 14 números do CNPJ.');
+    expect(text).toContain('Digite um e-mail válido');
+    expect(text).toContain('Digite pelo menos 6 caracteres.');
+    expect(authService.register).not.toHaveBeenCalled();
+  });
 });

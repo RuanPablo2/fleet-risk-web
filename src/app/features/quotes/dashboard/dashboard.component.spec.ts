@@ -64,4 +64,21 @@ describe('DashboardComponent', () => {
     );
     expect(fixture.componentInstance.isLoading).toBeFalse();
   });
+
+  it('should tell an empty search from an account without quotes', () => {
+    quoteService.getQuotes.and.returnValue(
+      of({ content: [], totalElements: 0 } as any),
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Você ainda não tem cotações.',
+    );
+
+    fixture.componentInstance.filterForm.patchValue({ term: 'zzz' });
+    fixture.componentInstance.loadQuotes();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Nenhuma cotação encontrada com esses filtros.',
+    );
+  });
 });
