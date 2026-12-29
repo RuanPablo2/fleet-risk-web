@@ -1,0 +1,40 @@
+<div class="auth-page">
+  <header class="intro">
+    <div class="brand">
+      <mat-icon>directions_car</mat-icon>
+      FleetRisk
+    </div>
+
+    <div>
+      <h1>Cotação de seguro para frotas, do veículo à proposta</h1>
+      <p class="intro-text">
+        Monte a frota com a Tabela FIPE, calcule o prêmio e receba a proposta em
+        PDF por e-mail.
+      </p>
+    </div>
+
+    <div class="sample" aria-hidden="true">
+      <div class="sample-header">
+        Transportadora Modelo LTDA
+        <span class="sample-status">Calculado</span>
+      </div>
+      @for (vehicle of sampleVehicles; track vehicle.plate) {
+        <div class="sample-row">
+          <span class="sample-plate">{{ vehicle.plate }}</span>
+          <span class="sample-model">{{ vehicle.model }}</span>
+          <span class="sample-premium">{{ vehicle.premium }}</span>
+        </div>
+      }
+      <div class="sample-total">
+        Prêmio total da frota
+        <span>R$ 14.480,42</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="access">
+    <div class="access-content">
+      <ng-content />
+    </div>
+  </main>
+</div>

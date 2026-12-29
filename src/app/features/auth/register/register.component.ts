@@ -12,13 +12,14 @@ import { NotificationService } from '../../../core/services/notification.service
 import { cnpjFormatValidator } from '../../../core/utils/cnpj.validator';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
+import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
+  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, AuthLayoutComponent],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.scss',
+  styleUrl: '../auth-form.scss',
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);

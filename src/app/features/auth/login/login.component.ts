@@ -11,14 +11,14 @@ import { getApiErrorMessage } from '../../../core/utils/api-error';
 import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
-import { MatIconModule } from '@angular/material/icon';
+import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, MatIconModule],
+  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, AuthLayoutComponent],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
+  styleUrl: '../auth-form.scss',
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);

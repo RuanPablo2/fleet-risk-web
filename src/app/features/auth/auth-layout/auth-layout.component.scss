@@ -1,0 +1,147 @@
+.auth-page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #1f2937;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 20px 26px;
+  background: #0b3768;
+  color: #ffffff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+h1 {
+  max-width: 15em;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+.intro-text {
+  max-width: 32em;
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #dbe7f5;
+}
+
+.sample {
+  display: none;
+}
+
+.access {
+  display: flex;
+  justify-content: center;
+  padding: 26px 20px;
+}
+
+.access-content {
+  width: 100%;
+  max-width: 380px;
+}
+
+@media (min-width: 1024px) {
+  .auth-page {
+    grid-template-rows: none;
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .intro {
+    justify-content: space-between;
+    gap: 40px;
+    padding: 56px 64px;
+  }
+
+  h1 {
+    font-size: 40px;
+  }
+
+  .intro-text {
+    margin-top: 16px;
+    font-size: 18px;
+  }
+
+  .access {
+    align-items: center;
+    padding: 40px;
+  }
+
+  .sample {
+    display: block;
+    max-width: 500px;
+    padding: 20px 22px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 15px;
+  }
+}
+
+.sample-header,
+.sample-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sample-header {
+  padding-bottom: 12px;
+  font-weight: 500;
+}
+
+.sample-status {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 12px;
+}
+
+.sample-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.sample-plate {
+  font-weight: 500;
+}
+
+.sample-model {
+  color: #4b5563;
+}
+
+.sample-premium {
+  color: #166534;
+  font-weight: 500;
+}
+
+.sample-total {
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+
+  span {
+    color: #1e3a8a;
+    font-size: 26px;
+    font-weight: 500;
+  }
+}

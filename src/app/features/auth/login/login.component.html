@@ -1,61 +1,43 @@
-<div class="auth-container">
-  <div class="auth-card">
-    <div class="auth-header">
-      <h1 class="brand-title">FleetRisk</h1>
-      <p class="brand-subtitle">Portal do Corretor</p>
+<app-auth-layout>
+  <button type="button" class="auth-button demo-button" (click)="loginAsDemo()">
+    Entrar com conta de demonstração
+  </button>
+  <p class="demo-hint">
+    Já vem com cotações prontas. Restaurada todos os dias, à 0h e às 12h.
+  </p>
+
+  <div class="auth-divider">ou acesse sua corretora</div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+    <div class="form-group">
+      <label class="form-label" for="login-email">E-mail</label>
+      <input id="login-email"
+        type="email"
+        formControlName="email"
+        class="form-input"
+        placeholder="corretor@seguros.com"
+      />
+      <app-field-error [control]="loginForm.get('email')" />
     </div>
 
-    <div class="demo-alert">
-      <mat-icon class="alert-icon">info</mat-icon>
-      <p>
-        As cotações da <strong>conta de demonstração</strong> são restauradas
-        todos os dias, à 0h e às 12h.
-      </p>
+    <div class="form-group">
+      <label class="form-label" for="login-password">Senha</label>
+      <input id="login-password"
+        type="password"
+        formControlName="password"
+        class="form-input"
+        placeholder="••••••••"
+      />
+      <app-field-error [control]="loginForm.get('password')" />
     </div>
 
-    <button
-      type="button"
-      class="auth-button demo-button"
-      (click)="loginAsDemo()"
-    >
-      Entrar com Conta de Demonstração
+    <button type="submit" class="auth-button auth-button--secondary">
+      Entrar
     </button>
+  </form>
 
-    <div class="auth-divider">
-      <span>ou acesse sua corretora</span>
-    </div>
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
-      <div class="form-group">
-        <label class="form-label" for="login-email">E-mail</label>
-        <input id="login-email"
-          type="email"
-          formControlName="email"
-          class="form-input"
-          placeholder="corretor@seguros.com"
-        />
-        <app-field-error [control]="loginForm.get('email')" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="login-password">Senha</label>
-        <input id="login-password"
-          type="password"
-          formControlName="password"
-          class="form-input"
-          placeholder="••••••••"
-        />
-        <app-field-error [control]="loginForm.get('password')" />
-      </div>
-
-      <button type="submit" class="auth-button">
-        Entrar
-      </button>
-    </form>
-
-    <div class="auth-footer">
-      Nova corretora?
-      <a routerLink="/register" class="auth-link">Registre-se aqui</a>
-    </div>
+  <div class="auth-footer">
+    Nova corretora?
+    <a routerLink="/register" class="auth-link">Registre-se aqui</a>
   </div>
-</div>
+</app-auth-layout>

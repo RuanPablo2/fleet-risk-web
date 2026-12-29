@@ -1,53 +1,49 @@
-<div class="auth-container">
-  <div class="auth-card">
-    <div class="auth-header">
-      <h2 class="brand-title">Nova Conta</h2>
-      <p class="brand-subtitle">Cadastre sua corretora no FleetRisk</p>
+<app-auth-layout>
+  <h2 class="form-title">Nova conta</h2>
+  <p class="form-subtitle">Cadastre sua corretora no FleetRisk.</p>
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+    <div class="form-group">
+      <label class="form-label" for="register-name">Nome da Corretora</label>
+      <input id="register-name" type="text" formControlName="name" class="form-input" />
+      <app-field-error [control]="registerForm.get('name')" />
     </div>
 
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
-      <div class="form-group">
-        <label class="form-label" for="register-name">Nome da Corretora</label>
-        <input id="register-name" type="text" formControlName="name" class="form-input" />
-        <app-field-error [control]="registerForm.get('name')" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="register-cnpj">CNPJ</label>
-        <input id="register-cnpj"
-          type="text"
-          formControlName="cnpj"
-          class="form-input"
-          maxlength="18"
-          (input)="onCnpjInput($event)"
-          placeholder="00.000.000/0000-00"
-        />
-        <app-field-error [control]="registerForm.get('cnpj')" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="register-email">E-mail Comercial</label>
-        <input id="register-email" type="email" formControlName="email" class="form-input" />
-        <app-field-error [control]="registerForm.get('email')" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="register-password">Senha</label>
-        <input id="register-password" type="password" formControlName="password" class="form-input" />
-        <app-field-error [control]="registerForm.get('password')" />
-      </div>
-
-      <button
-        type="submit"
-        class="auth-button auth-button--success"
-      >
-        Cadastrar
-      </button>
-    </form>
-
-    <div class="auth-footer">
-      Já possui conta?
-      <a routerLink="/login" class="auth-link">Voltar para o Login</a>
+    <div class="form-group">
+      <label class="form-label" for="register-cnpj">CNPJ</label>
+      <input id="register-cnpj"
+        type="text"
+        formControlName="cnpj"
+        class="form-input"
+        maxlength="18"
+        (input)="onCnpjInput($event)"
+        placeholder="00.000.000/0000-00"
+      />
+      <app-field-error [control]="registerForm.get('cnpj')" />
     </div>
+
+    <div class="form-group">
+      <label class="form-label" for="register-email">E-mail Comercial</label>
+      <input id="register-email" type="email" formControlName="email" class="form-input" />
+      <app-field-error [control]="registerForm.get('email')" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="register-password">Senha</label>
+      <input id="register-password" type="password" formControlName="password" class="form-input" />
+      <app-field-error [control]="registerForm.get('password')" />
+    </div>
+
+    <button
+      type="submit"
+      class="auth-button"
+    >
+      Cadastrar
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    Já possui conta?
+    <a routerLink="/login" class="auth-link">Voltar para o Login</a>
   </div>
-</div>
+</app-auth-layout>
