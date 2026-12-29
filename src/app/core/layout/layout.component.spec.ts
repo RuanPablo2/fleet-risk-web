@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -15,7 +15,11 @@ describe('LayoutComponent', () => {
   let authService: jasmine.SpyObj<AuthService>;
 
   beforeEach(async () => {
-    authService = jasmine.createSpyObj('AuthService', ['logout']);
+    authService = jasmine.createSpyObj('AuthService', ['logout'], {
+      currentUserToken: signal(
+        `x.${btoa(JSON.stringify({ sub: 'Corretora Teste', email: 'teste@example.com' }))}.y`,
+      ),
+    });
     await TestBed.configureTestingModule({
       imports: [LayoutComponent],
       providers: [
@@ -41,6 +45,18 @@ describe('LayoutComponent', () => {
   it('should log out when the button is clicked', () => {
     fixture.nativeElement.querySelector('.logout-button').click();
 
+    expect(authService.logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('should show the account and log out from the profile menu', () => {
+    fixture.nativeElement.querySelector('.profile-button').click();
+    fixture.detectChanges();
+
+    const menu = document.querySelector('.mat-mdc-menu-panel')!;
+    expect(menu.textContent).toContain('Corretora Teste');
+    expect(menu.textContent).toContain('teste@example.com');
+
+    menu.querySelector<HTMLElement>('button')!.click();
     expect(authService.logout).toHaveBeenCalledTimes(1);
   });
 });

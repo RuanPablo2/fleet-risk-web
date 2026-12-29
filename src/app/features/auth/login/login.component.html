@@ -8,8 +8,8 @@
     <div class="demo-alert">
       <mat-icon class="alert-icon">info</mat-icon>
       <p>
-        O banco de dados é <strong>resetado a cada 12 horas</strong> para manter
-        o ambiente de demonstração limpo e seguro.
+        As cotações da <strong>conta de demonstração</strong> são restauradas
+        todos os dias, à 0h e às 12h.
       </p>
     </div>
 
@@ -27,8 +27,8 @@
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
       <div class="form-group">
-        <label class="form-label">E-mail</label>
-        <input
+        <label class="form-label" for="login-email">E-mail</label>
+        <input id="login-email"
           type="email"
           formControlName="email"
           class="form-input"
@@ -38,8 +38,8 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Senha</label>
-        <input
+        <label class="form-label" for="login-password">Senha</label>
+        <input id="login-password"
           type="password"
           formControlName="password"
           class="form-input"

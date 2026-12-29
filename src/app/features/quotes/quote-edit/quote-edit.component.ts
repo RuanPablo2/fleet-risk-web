@@ -15,6 +15,7 @@ import {
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -29,6 +30,7 @@ import {
 } from '../../../core/services/quote.service';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { ModelYearPipe } from '../../../shared/pipes/model-year.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { FieldErrorComponent } from '../../../shared/field-error/field-error.component';
 import { showFormErrors } from '../../../core/utils/form-errors';
@@ -60,6 +62,8 @@ const CALCULATION_STEPS: { id: CalculationStep; label: string }[] = [
     RouterLink,
     MatStepperModule,
     MatButtonModule,
+    MatTooltipModule,
+    ModelYearPipe,
     MatIconModule,
     MatTableModule,
     MatDialogModule,

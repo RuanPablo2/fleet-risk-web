@@ -1,8 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import {
+  MatPaginatorIntl,
+  MatPaginatorModule,
+  PageEvent,
+} from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -14,6 +19,7 @@ import {
   QuoteKpiResponse,
 } from '../../../core/services/quote.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { createPaginatorIntl } from '../../../core/utils/paginator-intl';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
@@ -24,12 +30,14 @@ import { NotificationService } from '../../../core/services/notification.service
     MatTableModule,
     MatPaginatorModule,
     MatButtonModule,
+    MatTooltipModule,
     MatIconModule,
     MatCardModule,
     ReactiveFormsModule,
     CurrencyPipe,
     NgClass,
   ],
+  providers: [{ provide: MatPaginatorIntl, useFactory: createPaginatorIntl }],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

@@ -26,7 +26,7 @@
     <mat-card class="kpi-card card-calculated">
       <mat-card-content class="kpi-content">
         <div class="kpi-info">
-          <p class="kpi-title">Calculados (Aguardando)</p>
+          <p class="kpi-title">Aguardando Aprovação</p>
           <h3 class="kpi-value">{{ kpis.calculated }}</h3>
         </div>
         <div class="kpi-icon-wrapper icon-calculated">
@@ -51,10 +51,10 @@
   <div class="filter-bar form-card mb-6 mt-2">
     <form [formGroup]="filterForm" class="filter-grid">
       <div class="filter-group">
-        <label class="filter-label">Buscar Segurado</label>
+        <label class="filter-label" for="filter-term">Buscar Segurado</label>
         <div class="search-input-wrapper">
           <mat-icon class="search-icon">search</mat-icon>
-          <input
+          <input id="filter-term"
             type="text"
             formControlName="term"
             class="filter-input with-icon"
@@ -64,8 +64,8 @@
       </div>
 
       <div class="filter-group">
-        <label class="filter-label">Status da Cotação</label>
-        <select formControlName="status" class="filter-input">
+        <label class="filter-label" for="filter-status">Status da Cotação</label>
+        <select id="filter-status" formControlName="status" class="filter-input">
           <option value="">Todos os Status</option>
           <option value="PENDING">Pendentes (Rascunhos)</option>
           <option value="CALCULATED">Calculados</option>
@@ -139,7 +139,8 @@
               mat-icon-button
               color="primary"
               [routerLink]="['/quotes/edit', q.id]"
-              title="Editar/Ver Detalhes"
+              matTooltip="Abrir cotação"
+              [attr.aria-label]="'Abrir cotação ' + q.id"
             >
               <mat-icon>edit</mat-icon>
             </button>

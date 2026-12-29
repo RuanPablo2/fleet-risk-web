@@ -20,8 +20,8 @@
         class="grid grid-cols-1 md:grid-cols-2 gap-6"
       >
         <div class="form-group">
-          <label class="form-label">Nome / Razão Social</label>
-          <input
+          <label class="form-label" for="quote-customerName">Nome / Razão Social</label>
+          <input id="quote-customerName"
             type="text"
             formControlName="customerName"
             class="form-input"
@@ -31,8 +31,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">CNPJ</label>
-          <input
+          <label class="form-label" for="quote-customerCnpj">CNPJ</label>
+          <input id="quote-customerCnpj"
             type="text"
             formControlName="customerCnpj"
             class="form-input"
@@ -91,7 +91,7 @@
           <ng-container matColumnDef="yearId">
             <th mat-header-cell *matHeaderCellDef>Ano</th>
             <td data-label="Ano" mat-cell *matCellDef="let v" class="text-gray-600">
-              {{ v.yearId }}
+              {{ v.yearId | modelYear }}
             </td>
           </ng-container>
 
@@ -108,14 +108,16 @@
 
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="text-right">
-              Remover
+              Ações
             </th>
             <td mat-cell *matCellDef="let v; let i = index" class="text-right">
               <button
                 mat-icon-button
                 color="primary"
+                type="button"
                 (click)="editVehicle(i)"
-                matTooltip="Editar Veículo"
+                matTooltip="Editar veículo"
+                [attr.aria-label]="'Editar veículo ' + v.licensePlate"
               >
                 <mat-icon>edit</mat-icon>
               </button>
@@ -124,6 +126,8 @@
                 color="warn"
                 type="button"
                 (click)="removeVehicle(i)"
+                matTooltip="Remover veículo"
+                [attr.aria-label]="'Remover veículo ' + v.licensePlate"
               >
                 <mat-icon>delete</mat-icon>
               </button>

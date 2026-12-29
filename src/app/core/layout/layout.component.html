@@ -44,16 +44,40 @@
   <mat-sidenav-content class="main-wrapper">
     <mat-toolbar class="topbar">
       @if (isHandset$ | async) {
-        <button mat-icon-button (click)="drawer.toggle()" class="mr-2">
+        <button
+          mat-icon-button
+          (click)="drawer.toggle()"
+          class="mr-2"
+          aria-label="Abrir menu"
+        >
           <mat-icon>menu</mat-icon>
         </button>
       }
 
       <span class="topbar-title">Portal do Corretor</span>
       <span class="spacer"></span>
-      <button mat-icon-button color="primary">
+      <button
+        mat-icon-button
+        color="primary"
+        class="profile-button"
+        [matMenuTriggerFor]="profileMenu"
+        aria-label="Abrir perfil"
+        matTooltip="Perfil"
+      >
         <mat-icon>person</mat-icon>
       </button>
+      <mat-menu #profileMenu="matMenu" xPosition="before">
+        @if (profile(); as user) {
+          <div class="profile-info">
+            <strong>{{ user.name }}</strong>
+            <span>{{ user.email }}</span>
+          </div>
+        }
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Sair
+        </button>
+      </mat-menu>
     </mat-toolbar>
 
     <main class="content-area">

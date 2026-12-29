@@ -47,6 +47,7 @@ describe('QuoteVehicleDialogComponent', () => {
     component.form.get('plateCount')?.setValue(3);
 
     expect(component.platesArray.length).toBe(3);
+    expect(component.submitLabel).toBe('Adicionar 3 veículos');
   });
 
   it('should show when the years cannot be loaded', () => {

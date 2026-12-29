@@ -14,8 +14,8 @@
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="form-group">
-          <label class="form-label">Buscar Modelo (FIPE)</label>
-          <input
+          <label class="form-label" for="vehicle-modelSearchControl">Buscar Modelo (FIPE)</label>
+          <input id="vehicle-modelSearchControl"
             type="text"
             [formControl]="modelSearchControl"
             class="form-input"
@@ -42,8 +42,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Ano Modelo</label>
-          <select
+          <label class="form-label" for="vehicle-yearId">Ano Modelo</label>
+          <select id="vehicle-yearId"
             formControlName="yearId"
             class="form-input"
             [class.opacity-50]="availableYears.length === 0 || isLoadingYears"
@@ -52,7 +52,7 @@
               {{ isLoadingYears ? "Carregando..." : "Selecione..." }}
             </option>
             @for (year of availableYears; track year.code) {
-              <option [value]="year.code">{{ year.name }}</option>
+              <option [value]="year.code">{{ year.name.replace("32000", "Zero km") }}</option>
             }
           </select>
           <app-field-error [control]="form.get('vehicleBase.yearId')" [messages]="{ required: 'Escolha o ano.' }" />
@@ -75,8 +75,8 @@
           >
           @if (form.get("coverages.casco")?.value) {
             <div class="coverage-input-wrapper">
-              <label>% da FIPE</label>
-              <input
+              <label for="vehicle-cascoPercentage">% da FIPE</label>
+              <input id="vehicle-cascoPercentage"
                 type="number"
                 formControlName="cascoPercentage"
                 class="form-input small-input"
@@ -92,8 +92,8 @@
           >
           @if (form.get("coverages.rcfDm")?.value) {
             <div class="coverage-input-wrapper">
-              <label>LMI (R$)</label>
-              <input
+              <label for="vehicle-rcfDmValue">LMI (R$)</label>
+              <input id="vehicle-rcfDmValue"
                 type="number"
                 formControlName="rcfDmValue"
                 class="form-input small-input"
@@ -109,8 +109,8 @@
           >
           @if (form.get("coverages.rcfDc")?.value) {
             <div class="coverage-input-wrapper">
-              <label>LMI (R$)</label>
-              <input
+              <label for="vehicle-rcfDcValue">LMI (R$)</label>
+              <input id="vehicle-rcfDcValue"
                 type="number"
                 formControlName="rcfDcValue"
                 class="form-input small-input"
@@ -126,8 +126,8 @@
           >
           @if (form.get("coverages.rcfDmo")?.value) {
             <div class="coverage-input-wrapper">
-              <label>LMI (R$)</label>
-              <input
+              <label for="vehicle-rcfDmoValue">LMI (R$)</label>
+              <input id="vehicle-rcfDmoValue"
                 type="number"
                 formControlName="rcfDmoValue"
                 class="form-input small-input"
@@ -143,8 +143,8 @@
           >
           @if (form.get("coverages.appMorte")?.value) {
             <div class="coverage-input-wrapper">
-              <label>LMI (R$)</label>
-              <input
+              <label for="vehicle-appMorteValue">LMI (R$)</label>
+              <input id="vehicle-appMorteValue"
                 type="number"
                 formControlName="appMorteValue"
                 class="form-input small-input"
@@ -163,8 +163,8 @@
       </h3>
 
       <div class="form-group mb-4 w-48">
-        <label class="form-label">Quantidade de Veículos</label>
-        <input
+        <label class="form-label" for="vehicle-plateCount">Quantidade de Veículos</label>
+        <input id="vehicle-plateCount"
           type="number"
           formControlName="plateCount"
           class="form-input font-bold text-blue-800 text-lg"
@@ -177,8 +177,8 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" formArrayName="plates">
         @for (plateCtrl of platesArray.controls; track $index) {
           <div class="form-group">
-            <label class="form-label text-xs">Placa #{{ $index + 1 }}</label>
-            <input
+            <label class="form-label text-xs" [for]="'vehicle-plate-' + $index">Placa #{{ $index + 1 }}</label>
+            <input [id]="'vehicle-plate-' + $index"
               type="text"
               [formControlName]="$index"
               class="form-input text-center font-mono uppercase tracking-widest"
@@ -201,6 +201,6 @@
     color="primary"
     (click)="onSubmit()"
   >
-    Adicionar {{ form.get("plateCount")?.value }} Veículo(s)
+    {{ submitLabel }}
   </button>
 </mat-dialog-actions>

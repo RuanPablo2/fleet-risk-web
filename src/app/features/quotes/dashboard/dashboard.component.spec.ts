@@ -87,4 +87,17 @@ describe('DashboardComponent', () => {
       'Nenhuma cotação encontrada com esses filtros.',
     );
   });
+
+  it('should show the pagination in Portuguese', () => {
+    quoteService.getQuotes.and.returnValue(
+      of({ content: [], totalElements: 25 } as any),
+    );
+
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.querySelector('mat-paginator').textContent;
+    expect(text).toContain('Itens por página:');
+    expect(text).toContain('1 – 10 de 25');
+  });
 });

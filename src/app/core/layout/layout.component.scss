@@ -52,6 +52,14 @@
   @apply text-lg font-semibold text-gray-800;
 }
 
+.profile-info {
+  @apply px-4 py-3 flex flex-col text-sm text-gray-600 border-b border-gray-200 break-words;
+
+  strong {
+    @apply text-gray-800;
+  }
+}
+
 .spacer {
   @apply flex-auto;
 }

@@ -177,6 +177,13 @@ export class QuoteVehicleDialogComponent implements OnInit {
     }
   }
 
+  get submitLabel(): string {
+    if (this.isEditMode) return 'Salvar veículo';
+
+    const count = this.platesArray.length;
+    return count === 1 ? 'Adicionar veículo' : `Adicionar ${count} veículos`;
+  }
+
   get platesArray(): FormArray {
     return this.form.get('plates') as FormArray;
   }
