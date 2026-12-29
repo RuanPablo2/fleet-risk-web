@@ -86,6 +86,18 @@ src/app/
 
 ---
 
+## 🧪 Testes
+
+Com as dependências instaladas (`npm install`) e o Google Chrome:
+
+```bash
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
+Os testes não precisam do back-end no ar.
+
+---
+
 ## 📸 Demonstração
 
 Esta seção apresenta a interface visual do FleetRisk.

@@ -1,16 +1,28 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
 
+import { QuoteService } from '../../../core/services/quote.service';
 import { QuoteCreateComponent } from './quote-create.component';
 
 describe('QuoteCreateComponent', () => {
   let component: QuoteCreateComponent;
   let fixture: ComponentFixture<QuoteCreateComponent>;
+  let quoteService: jasmine.SpyObj<QuoteService>;
 
   beforeEach(async () => {
+    quoteService = jasmine.createSpyObj('QuoteService', [
+      'createQuote',
+      'calculateQuote',
+    ]);
     await TestBed.configureTestingModule({
-      imports: [QuoteCreateComponent]
-    })
-    .compileComponents();
+      imports: [QuoteCreateComponent],
+      providers: [
+        provideRouter([]),
+        { provide: QuoteService, useValue: quoteService },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(QuoteCreateComponent);
     component = fixture.componentInstance;
@@ -19,5 +31,30 @@ describe('QuoteCreateComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should open the saved draft when the calculation is refused', () => {
+    spyOn(window, 'alert');
+    spyOn(console, 'error');
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    quoteService.createQuote.and.returnValue(of({ id: 7 }));
+    quoteService.calculateQuote.and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({ status: 502, error: { code: 'FIPE_502' } }),
+      ),
+    );
+    component.customerForm.setValue({
+      customerName: 'Transporte BR',
+      customerCnpj: '11.111.111/0001-11',
+    });
+    component.vehicles = [{ licensePlate: 'ABC-1234', coverages: [] } as any];
+
+    component.onSubmit(true);
+
+    expect(window.alert).toHaveBeenCalledOnceWith(
+      jasmine.stringMatching(/Rascunho salvo.*Tabela FIPE/),
+    );
+    expect(navigate).toHaveBeenCalledOnceWith(['/quotes/edit', 7]);
   });
 });
