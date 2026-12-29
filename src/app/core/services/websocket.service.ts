@@ -14,14 +14,11 @@ export class WebsocketService {
   constructor() {
     this.client = new Client({
       webSocketFactory: () => new SockJS(environment.wsUrl),
-
       reconnectDelay: 5000,
-      debug: (msg: string) => console.log('[WebSocket]', msg),
     });
 
     this.client.onConnect = () => {
       this.connected = true;
-      console.log('🔌 Conectado ao WebSocket do Motor Atuarial (Via SockJS)!');
     };
 
     this.client.activate();

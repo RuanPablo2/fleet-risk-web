@@ -36,9 +36,6 @@ export class LoginComponent {
       showFormErrors(this.loginForm, this.host.nativeElement);
     } else {
       this.authService.login(this.loginForm.value).subscribe({
-        next: () => {
-          console.log('✅ Login efetuado com sucesso!');
-        },
         error: (err) => {
           console.error('🚨 Erro no login:', err);
           this.notifications.error(
